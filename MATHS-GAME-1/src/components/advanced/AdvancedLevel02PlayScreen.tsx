@@ -1,0 +1,359 @@
+import React, { useState, useEffect } from 'react';
+import { ShieldAlert, CheckCircle2, AlertCircle, Send, Network, ArrowRight } from 'lucide-react';
+import { useGame } from '../../context/GameContext';
+import { GlassPanel } from '../ui/GlassPanel';
+import { FuturisticButton } from '../ui/FuturisticButton';
+import { BayesReverseVisual } from './BayesReverseVisual';
+import { BinomialTreeVisual } from './BinomialTreeVisual';
+import { RiskDistributionVisual } from './RiskDistributionVisual';
+import { AdvancedLock02Chamber } from './AdvancedLock02Chamber';
+import { AdvancedLevel03Teaser } from './AdvancedLevel03Teaser';
+import { getPuzzlesForLevel } from '../../data/puzzleData';
+
+export const AdvancedLevel02PlayScreen: React.FC = () => {
+  const { state, addXP, addCodeFragment, playSound } = useGame();
+
+  const [hasStartedLevel, setHasStartedLevel] = useState<boolean>(false);
+  const [currentChallengeIdx, setCurrentChallengeIdx] = useState<number>(0); // 0, 1, 2
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isValidating, setIsValidating] = useState<boolean>(false);
+  const [isCorrect, setIsCorrect] = useState<boolean>(false);
+  const [isError, setIsError] = useState<boolean>(false);
+  const [showCodeMemory, setShowCodeMemory] = useState<boolean>(false);
+  const [phase, setPhase] = useState<'INTRO' | 'PUZZLE' | 'LOCK_02' | 'LEVEL_03_TEASER'>('INTRO');
+
+  const levelPuzzles = getPuzzlesForLevel('adv-lvl-2');
+  const puzzle = levelPuzzles[currentChallengeIdx] || levelPuzzles[0];
+
+  useEffect(() => {
+    playSound('facility_scan');
+  }, [playSound]);
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!selectedOption || isValidating || isCorrect) return;
+
+    playSound('click');
+    setIsValidating(true);
+    setIsError(false);
+    playSound('facility_scan');
+
+    setTimeout(() => {
+      setIsValidating(false);
+
+      if (selectedOption === puzzle.correctAnswer) {
+        setIsCorrect(true);
+        setIsError(false);
+        playSound('access_granted');
+        playSound('xp_gain');
+
+        addXP(puzzle.pointsXP, `SOLVED ADVANCED ${puzzle.concept}`);
+        addCodeFragment(puzzle.id, puzzle.codeFragment, puzzle.concept, puzzle.order);
+
+        setTimeout(() => {
+          setShowCodeMemory(true);
+        }, 600);
+      } else {
+        setIsError(true);
+        playSound('access_denied');
+      }
+    }, 800);
+  };
+
+  const handleContinueNext = () => {
+    playSound('click');
+    setSelectedOption(null);
+    setIsCorrect(false);
+    setIsError(false);
+    setShowCodeMemory(false);
+
+    if (currentChallengeIdx < levelPuzzles.length - 1) {
+      setCurrentChallengeIdx((prev) => prev + 1);
+    } else {
+      setPhase('LOCK_02');
+    }
+  };
+
+  // Level 02 Intro Sequence & Holographic Matrix UI
+  if (phase === 'INTRO' || !hasStartedLevel) {
+    return (
+      <div className="relative z-10 min-h-screen w-full flex flex-col justify-between items-center p-4 sm:p-6 select-none bg-[#050000] font-mono">
+        {/* Futuristic Background Lighting & Matrix Nodes */}
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <div className="w-full h-full bg-[radial-gradient(ellipse_at_center,rgba(255,26,26,0.35)_0%,rgba(5,0,0,0.98)_85%)]" />
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-red-500/10 rounded-full blur-3xl animate-pulse" />
+        </div>
+
+        {/* Top Telemetry */}
+        <header className="relative z-20 w-full max-w-4xl flex items-center justify-between text-xs text-red-400 border-b border-red-500/20 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-ping" />
+            <span className="font-tech text-xs font-bold tracking-widest text-slate-200 uppercase">
+              ADVANCED LEVEL 02 // PROBABILITY MATRIX
+            </span>
+          </div>
+          <div className="text-red-300 font-bold font-tech">PROBABILISTIC SYSTEM ONLINE</div>
+        </header>
+
+        {/* Holographic Matrix Intro Container */}
+        <main className="relative z-10 my-auto max-w-xl w-full">
+          <GlassPanel
+            title="ADVANCED LEVEL 02 // PROBABILITY MATRIX"
+            subtitle="PROBABILISTIC SYSTEM ONLINE"
+            glowColor="red"
+            className="text-center space-y-6 animate-[fadeIn_0.5s_ease-out]"
+          >
+            {/* Probability Core Node */}
+            <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-2 border-dashed border-red-400/50 animate-[spin_12s_linear_infinite]" />
+              <div className="w-20 h-20 rounded-full bg-red-950 border-2 border-red-400 flex items-center justify-center shadow-[0_0_40px_rgba(6,182,212,0.6)] animate-pulse">
+                <Network className="w-10 h-10 text-red-300" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <span className="text-xs font-tech text-red-400 font-bold tracking-widest block uppercase">
+                THREE ANALYTICAL PATHWAYS DETECTED
+              </span>
+              <h2 className="font-tech text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-300 via-white to-red-300 uppercase tracking-wider">
+                PROBABILITY MATRIX
+              </h2>
+              <p className="text-xs text-slate-300">
+                CALCULATE THE CORRECT PATH // ACCESS LOCK 02
+              </p>
+            </div>
+
+            {/* Giant Holographic Matrix Diagram */}
+            <div className="p-4 rounded-xl bg-[#050000]/90 border border-red-500/30 text-left font-mono text-xs space-y-3 relative overflow-hidden">
+              <div className="text-center text-red-400 font-tech font-bold border-b border-red-950 pb-2">
+                CENTRAL PROBABILITY MATRIX
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 font-tech text-[11px] py-1">
+                <div className="p-2.5 rounded bg-red-950/60 border border-red-500/40 text-center">
+                  <div className="text-red-300 font-bold">EVENT A</div>
+                  <div className="text-[10px] text-slate-400">Method Split (60%)</div>
+                </div>
+                <div className="p-2.5 rounded bg-red-950/60 border border-red-500/40 text-center">
+                  <div className="text-red-300 font-bold">EVENT B</div>
+                  <div className="text-[10px] text-slate-400">Method Split (40%)</div>
+                </div>
+                <div className="p-2.5 rounded bg-red-950/60 border border-red-500/40 text-center">
+                  <div className="text-red-300 font-bold">EVENT C</div>
+                  <div className="text-[10px] text-slate-400">Binomial Model C(5,3)</div>
+                </div>
+                <div className="p-2.5 rounded bg-red-950/60 border border-red-500/40 text-center">
+                  <div className="text-red-300 font-bold">EVENT D</div>
+                  <div className="text-[10px] text-slate-400">Risk Distribution E(X)</div>
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded bg-red-900/40 border border-red-400/50 text-center text-red-300 font-tech font-bold text-xs uppercase tracking-widest">
+                "UNCERTAINTY MUST BE REDUCED."
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-center">
+              <FuturisticButton
+                variant="violet"
+                size="lg"
+                onClick={() => {
+                  playSound('click');
+                  playSound('facility_scan');
+                  setHasStartedLevel(true);
+                  setPhase('PUZZLE');
+                }}
+                icon={<ArrowRight className="w-5 h-5" />}
+              >
+                BEGIN ANALYSIS
+              </FuturisticButton>
+            </div>
+          </GlassPanel>
+        </main>
+
+        {/* Footer */}
+        <footer className="relative z-20 w-full max-w-4xl flex items-center justify-between text-[11px] text-slate-500 border-t border-red-500/10 pt-3">
+          <div>ADVANCED LEVEL 02 // SECTOR 02</div>
+          <div className="text-red-400 font-bold uppercase">PROBABILITY ANALYSIS</div>
+          <div>STATUS // ACTIVE</div>
+        </footer>
+      </div>
+    );
+  }
+
+  if (phase === 'LEVEL_03_TEASER') {
+    return <AdvancedLevel03Teaser />;
+  }
+
+  if (phase === 'LOCK_02') {
+    return (
+      <AdvancedLock02Chamber
+        onUnlocked={() => {
+          setPhase('LEVEL_03_TEASER');
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="relative z-10 min-h-screen w-full flex flex-col justify-between items-center p-4 sm:p-6 select-none bg-[#050000]">
+      {/* Background Lighting FX */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="w-full h-full bg-[radial-gradient(ellipse_at_center,rgba(255,26,26,0.4)_0%,rgba(5,0,0,0.98)_80%)]" />
+      </div>
+
+      {/* Top Telemetry Header */}
+      <header className="relative z-20 w-full max-w-4xl flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#050000]/85 border border-red-500/30 backdrop-blur-md shadow-xl font-mono text-xs">
+        <div className="flex items-center gap-3">
+          <span className="w-3 h-3 rounded-full bg-red-400 animate-ping" />
+          <span className="font-tech text-xs md:text-sm font-bold tracking-widest text-slate-200 uppercase">
+            ADVANCED MODE // LEVEL 02 — PROBABILITY MATRIX
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded bg-[#050000]/80 border border-red-500/30 text-xs font-mono">
+            <span className="text-slate-400">ANALYSIS:</span>
+            <span className="text-red-300 font-bold">0{currentChallengeIdx + 1} / 03</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded bg-[#050000]/80 border border-red-500/30 text-xs font-mono text-red-300">
+            <span>LOCK:</span>
+            <span className="font-bold text-red-400">02 / 05</span>
+          </div>
+
+          <div className="flex items-center gap-1 text-slate-400">
+            <ShieldAlert className="w-4 h-4 text-red-400" />
+            <span>PLAYER: <strong className="text-white">{state.player.name}</strong></span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Gameplay Screen Container */}
+      <main className="relative z-10 max-w-2xl w-full my-auto py-4">
+        {showCodeMemory ? (
+          <GlassPanel
+            title={`PROBABILITY ANALYSIS 0${puzzle.order} COMPLETE // FRAGMENT ACQUIRED`}
+            subtitle={`CONCEPT: ${puzzle.concept}`}
+            glowColor="red"
+            className="text-center space-y-6 animate-[fadeIn_0.4s_ease-out]"
+          >
+            <div className="mx-auto w-16 h-16 rounded-full bg-red-950/80 border-2 border-red-400 flex items-center justify-center shadow-[0_0_30px_rgba(255,26,26,0.5)]">
+              <CheckCircle2 className="w-8 h-8 text-rose-300" />
+            </div>
+
+            <div className="space-y-2">
+              <span className="text-xs font-tech font-bold text-rose-400 block tracking-widest uppercase">
+                {currentChallengeIdx === 0 ? 'REVERSE CONDITION VERIFIED' : currentChallengeIdx === 1 ? 'BINOMIAL MODEL VERIFIED' : 'RISK DISTRIBUTION VERIFIED'}
+              </span>
+              <h2 className="font-tech text-3xl font-black text-white uppercase tracking-wider">
+                CODE FRAGMENT ACQUIRED: [{puzzle.codeFragment}]
+              </h2>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#050000]/90 border border-red-500/30 text-left font-mono text-xs space-y-2 text-slate-300">
+              <div className="text-red-400 font-bold border-b border-red-950 pb-1 uppercase font-tech">
+                EXPLANATION & ANALYSIS:
+              </div>
+              <p>{puzzle.calculationExplanation}</p>
+            </div>
+
+            <div className="pt-2 flex justify-center">
+              <FuturisticButton variant="success" size="lg" onClick={handleContinueNext}>
+                {currentChallengeIdx < levelPuzzles.length - 1 ? 'PROCEED TO NEXT ANALYSIS ➔' : 'ASSEMBLE CODE FOR LOCK 02 ➔'}
+              </FuturisticButton>
+            </div>
+          </GlassPanel>
+        ) : (
+          <GlassPanel
+            title={`ANALYSIS 0${puzzle.order} // ${puzzle.title}`}
+            subtitle={`STATISTICAL TOPIC: ${puzzle.statisticalTopic}`}
+            glowColor="red"
+            className="space-y-6"
+          >
+            {/* Visualizer Modules */}
+            {puzzle.id === 'adv-l2-p1' && <BayesReverseVisual />}
+            {puzzle.id === 'adv-l2-p2' && <BinomialTreeVisual />}
+            {puzzle.id === 'adv-l2-p3' && <RiskDistributionVisual />}
+
+            {/* Question Text Prompt */}
+            <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-slate-100 font-mono text-xs sm:text-sm leading-relaxed text-left">
+              <span className="text-red-400 font-bold font-tech block mb-1 uppercase">
+                PROBABILITY MATRIX TASK 0{puzzle.order}:
+              </span>
+              {puzzle.questionText}
+            </div>
+
+            {/* Option Cards Grid */}
+            {puzzle.options && (
+              <form onSubmit={handleSubmit} className="space-y-4 font-mono">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {puzzle.options.map((opt) => {
+                    const isSelected = selectedOption === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => {
+                          if (isCorrect) return;
+                          playSound('click');
+                          setSelectedOption(opt.key);
+                          setIsError(false);
+                        }}
+                        disabled={isValidating || isCorrect}
+                        className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between font-mono text-xs sm:text-sm ${
+                          isSelected
+                            ? 'border-red-400 bg-red-900/60 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]'
+                            : 'border-red-950 bg-[#050000]/70 text-slate-300 hover:border-red-500/40 hover:bg-[#100000]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold font-tech ${
+                              isSelected
+                                ? 'border-red-400 bg-red-500/20 text-red-300'
+                                : 'border-red-900/50 bg-[#100000] text-slate-400'
+                            }`}
+                          >
+                            {opt.key}
+                          </span>
+                          <span className="font-semibold">{opt.text}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {isError && (
+                  <div className="p-3 rounded-lg bg-red-950/80 border border-red-500/60 text-red-300 text-xs flex items-center gap-2 animate-[bounce_0.2s_ease-out]">
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>INCORRECT ANSWER // PROBABILITY CODE REJECTED. RE-EVALUATE BAYES / BINOMIAL EQUATIONS.</span>
+                  </div>
+                )}
+
+                <div className="pt-2 flex justify-end">
+                  <FuturisticButton
+                    variant="violet"
+                    size="md"
+                    type="submit"
+                    disabled={!selectedOption || isValidating || isCorrect}
+                    icon={<Send className="w-4 h-4" />}
+                  >
+                    {isValidating ? 'VERIFYING ANALYSIS...' : 'SUBMIT ANALYSIS'}
+                  </FuturisticButton>
+                </div>
+              </form>
+            )}
+          </GlassPanel>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="relative z-20 w-full max-w-4xl flex items-center justify-between text-[11px] text-slate-500 border-t border-red-500/10 pt-3">
+        <div>ADVANCED LEVEL 02 // PROBABILITY MATRIX</div>
+        <div className="text-red-400 font-bold uppercase">CHALLENGE 0{currentChallengeIdx + 1} OF 03</div>
+        <div>STATUS // ACTIVE</div>
+      </footer>
+    </div>
+  );
+};

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+credentials/
+credential/
+credentials.*
+credential.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# Build output
+dist/
+build/
+
+# Cache and temporary files
+.cache/
+.parcel-cache/
+.vite/
+coverage/
+scratch/
+temp/
+tmp/
+temp_720p/
+*.cache
+*.tmp
+*.temp
+*.tsbuildinfo
+.eslintcache
+*.log
+*.pid
+*.pid.lock
+*.swp
+*.swo
+*~
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
