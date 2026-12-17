@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRANGER MATHS – Escape the Upside Down</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Persistent Atmospheric Background Layers -->
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="fog-layer fog-layer-1" aria-hidden="true"></div>
+  <div class="fog-layer fog-layer-2" aria-hidden="true"></div>
+  <div class="lightning-flash" id="lightning-flash" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+  <div class="scanlines-overlay" aria-hidden="true"></div>
+  <div class="portal-transition-overlay" id="portal-transition-overlay" aria-hidden="true"></div>
+
+  <!-- Top Persistent HUD -->
+  <header class="top-hud" role="banner">
+    <div class="hud-left">
+      <button type="button" class="hud-brand" id="hud-brand-btn" title="Return to Home Screen">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span class="hud-brand-text">HAWKINS LAB // RIFT-OS</span>
+      </button>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-agent-pill hidden" id="hud-agent-pill" aria-live="polite">
+        <span class="agent-label">AGENT:</span>
+        <span class="agent-name" id="hud-agent-name">UNKNOWN</span>
+      </div>
+
+      <div class="hud-xp-pill hidden" id="hud-xp-pill" aria-live="polite">
+        <span class="agent-label">XP:</span>
+        <span class="xp-value" id="hud-xp-value">0</span>
+      </div>
+
+      <button
+        type="button"
+        class="hud-btn achievements-hud-btn"
+        id="achievements-btn"
+        aria-label="View Achievements"
+      >
+        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 21H16M12 17V21M7 4H17V10C17 12.76 14.76 15 12 15C9.24 15 7 12.76 7 10V4ZM7 6H4V8C4 9.66 5.34 11 7 11M17 6H20V8C20 9.66 18.66 11 17 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="hud-achievements-count">0/4</span>
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn leaderboard-hud-btn"
+        id="leaderboard-btn"
+        aria-label="View Leaderboard"
+      >
+        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 20V11H9V20M9 20V5H15V20M15 20V9H20V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>RANKS</span>
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn music-toggle"
+        id="music-toggle-btn"
+        aria-pressed="false"
+        aria-label="Toggle Background Music"
+      >
+        <span class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="music-label" id="music-toggle-label">MUSIC: OFF</span>
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn mute-toggle"
+        id="mute-toggle-btn"
+        aria-pressed="false"
+        aria-label="Mute or Unmute All Audio"
+        title="Mute / Unmute All Sound"
+      >
+        <svg class="hud-icon" id="mute-icon-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M15.54 8.46C16.48 9.4 17 10.67 17 12C17 13.33 16.48 14.6 15.54 15.54M19.07 4.93C20.94 6.81 22 9.35 22 12C22 14.65 20.94 17.19 19.07 19.07" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg class="hud-icon hidden" id="mute-icon-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M22 9L16 15M16 9L22 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span id="mute-toggle-label">SFX: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Application Shell -->
+  <main class="app-shell">
+    <!-- ==================== VIEW 1: HOME PAGE ==================== -->
+    <section
+      id="home-view"
+      class="view view-active"
+      aria-labelledby="game-main-title"
+    >
+      <div class="hero-stage">
+        <div class="classified-badge">
+          <span class="badge-line"></span>
+          <span>HAWKINS NATIONAL LABORATORY // BREACH ALERT</span>
+          <span class="badge-line"></span>
+        </div>
+
+        <!-- Animated Cinematic Title Lockup -->
+        <div class="title-lockup" id="title-lockup">
+          <div class="neon-bar neon-bar-top" aria-hidden="true"></div>
+          <h1 id="game-main-title" class="game-title" aria-label="Stranger Maths - Escape the Upside Down">
+            <span class="title-line title-stranger">
+              <span class="dropcap">S</span>TRANGE<span class="dropcap">R</span>
+            </span>
+            <span class="title-line title-maths">
+              <span class="dropcap">M</span>ATH<span class="dropcap">S</span>
+            </span>
+          </h1>
+          <div class="subtitle-row">
+            <span class="neon-bar neon-bar-wing" aria-hidden="true"></span>
+            <p class="game-subtitle">ESCAPE THE UPSIDE DOWN</p>
+            <span class="neon-bar neon-bar-wing" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="hero-tagline">
+          Four dimensional rifts have torn through Hawkins. Master vectors, matrices,
+          eigenvalues, and singular value decomposition to seal the Upside Down before
+          darkness consumes reality.
+        </p>
+
+        <!-- Player Entry & Start Game Console -->
+        <form class="entry-console" id="player-entry-form" novalidate>
+          <div class="input-header">
+            <label for="player-name-input" class="console-label">
+              SUBJECT / AGENT CODENAME
+            </label>
+            <span class="clearance-tag" id="clearance-tag">CLEARANCE REQUIRED</span>
+          </div>
+
+          <div class="input-row">
+            <div class="input-wrapper" id="name-input-wrapper">
+              <span class="input-prefix" aria-hidden="true">&gt;_</span>
+              <input
+                type="text"
+                id="player-name-input"
+                name="playerName"
+                maxlength="20"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="ENTER YOUR NAME (E.G. ELEVEN)"
+                aria-describedby="name-error-msg"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary start-btn" id="start-game-btn">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-text">START GAME</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <p class="input-feedback" id="name-error-msg" role="alert" aria-live="polite"></p>
+        </form>
+
+        <!-- Quick Navigation Controls for Manual Sections -->
+        <div class="hero-secondary-actions">
+          <button type="button" class="btn-ghost" id="scroll-how-to-play">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M9.5 9.5C9.5 8.1 10.6 7 12 7C13.4 7 14.5 8.1 14.5 9.5C14.5 10.7 13.7 11.4 12.6 11.8C12.2 12 12 12.3 12 12.8V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="17" r="1" fill="currentColor"/>
+            </svg>
+            <span>HOW TO PLAY</span>
+          </button>
+
+          <button type="button" class="btn-ghost" id="scroll-game-rules">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L4 7V12C4 16.97 7.42 21.58 12 22.9C16.58 21.58 20 16.97 20 12V7L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>GAME RULES</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Field Manual: How to Play & Game Rules Sections -->
+      <section class="field-manual" aria-label="Mission Briefing and Rules">
+        <div class="manual-grid">
+          <!-- HOW TO PLAY SECTION -->
+          <article class="dossier-card" id="how-to-play-section" tabindex="-1">
+            <div class="dossier-header">
+              <span class="dossier-code">PROTOCOL // 01</span>
+              <h2 class="dossier-title">HOW TO PLAY</h2>
+            </div>
+
+            <ol class="protocol-steps">
+              <li class="protocol-step">
+                <span class="step-index">01</span>
+                <div class="step-content">
+                  <h3>Register Your Codename</h3>
+                  <p>Enter your Hawkins agent name above to initialize your Rift-OS clearance and track sector unlocks.</p>
+                </div>
+              </li>
+              <li class="protocol-step">
+                <span class="step-index">02</span>
+                <div class="step-content">
+                  <h3>Choose an Unlocked Sector</h3>
+                  <p>Begin at <strong>Level 01: Vectors &amp; Vector Spaces</strong>. Clearing each anomaly unlocks the next deeper layer of the Upside Down.</p>
+                </div>
+              </li>
+              <li class="protocol-step">
+                <span class="step-index">03</span>
+                <div class="step-content">
+                  <h3>Solve Linear Algebra Seals</h3>
+                  <p>Calculate exact transformations, determinants, eigen-systems, and decompositions to stabilize each dimensional breach.</p>
+                </div>
+              </li>
+              <li class="protocol-step">
+                <span class="step-index">04</span>
+                <div class="step-content">
+                  <h3>Escape Before Corruption Hits 100%</h3>
+                  <p>Maintain signal stability with accurate answers, earn clearance stars, and seal the Mothergate in Sector 04.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <!-- GAME RULES SECTION -->
+          <article class="dossier-card" id="game-rules-section" tabindex="-1">
+            <div class="dossier-header">
+              <span class="dossier-code">DIRECTIVE // 02</span>
+              <h2 class="dossier-title">GAME RULES</h2>
+            </div>
+
+            <ul class="rules-list">
+              <li class="rule-item">
+                <span class="rule-marker" aria-hidden="true">◆</span>
+                <div>
+                  <h3>Sequential Sector Clearance</h3>
+                  <p>Levels 02 through 04 remain sealed behind psychic locks until the preceding mathematical sector is conquered.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-marker" aria-hidden="true">◆</span>
+                <div>
+                  <h3>Signal Integrity &amp; Strikes</h3>
+                  <p>Each sector grants limited Rift Stability. Incorrect calculations trigger Upside Down surges that drain your shield.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-marker" aria-hidden="true">◆</span>
+                <div>
+                  <h3>Precision &amp; Speed Bonuses</h3>
+                  <p>Consecutive correct solutions build a Resonance Multiplier for higher Hawkins Lab Clearance ratings.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-marker" aria-hidden="true">◆</span>
+                <div>
+                  <h3>Zero External Interference</h3>
+                  <p>Rely on core linear algebra intuition—formulas and tactical hints are logged inside each sector briefing.</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: LEVEL SELECTION PAGE ==================== -->
+    <section
+      id="level-select-view"
+      class="view"
+      aria-labelledby="level-select-heading"
+      hidden
+    >
+      <div class="level-select-header">
+        <div class="header-nav-row">
+          <button type="button" class="btn-ghost back-btn" id="back-to-home-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>BACK TO HOME</span>
+          </button>
+
+          <div class="header-right-group">
+            <div class="sector-progress-box">
+              <span class="progress-label">SECTORS UNLOCKED</span>
+              <span class="progress-value" id="unlocked-counter">1 / 4</span>
+            </div>
+            <button type="button" class="btn-ghost" id="switch-agent-btn">
+              <span>SWITCH AGENT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="level-title-block">
+          <span class="section-eyebrow">DIMENSIONAL GATEWAY MAP</span>
+          <h2 id="level-select-heading" class="section-title">SELECT YOUR SECTOR</h2>
+          <p class="section-subtitle">
+            Welcome, <strong id="welcome-player-name">AGENT</strong>. Choose a rift sector to stabilize the Upside Down.
+          </p>
+        </div>
+      </div>
+
+      <!-- Exactly 4 Level Cards -->
+      <div class="levels-grid" id="levels-grid">
+        <!-- LEVEL 1 CARD: VECTORS & VECTOR SPACES -->
+        <article class="level-card" data-level="1" id="level-card-1">
+          <div class="card-artwork artwork-level-1" aria-hidden="true">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" class="level-svg">
+              <defs>
+                <radialGradient id="riftGlow1" cx="50%" cy="42%" r="55%">
+                  <stop offset="0%" stop-color="#ff243d" stop-opacity="0.75"/>
+                  <stop offset="45%" stop-color="#7a0918" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#070508" stop-opacity="0.95"/>
+                </radialGradient>
+                <linearGradient id="groundGrad1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#19050a" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#050305" stop-opacity="1"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="240" fill="#070509"/>
+              <rect width="400" height="240" fill="url(#riftGlow1)"/>
+              <!-- Perspective Coordinate Grid -->
+              <g stroke="#ff2a43" stroke-opacity="0.28" stroke-width="1">
+                <line x1="200" y1="115" x2="0" y2="240"/>
+                <line x1="200" y1="115" x2="80" y2="240"/>
+                <line x1="200" y1="115" x2="150" y2="240"/>
+                <line x1="200" y1="115" x2="250" y2="240"/>
+                <line x1="200" y1="115" x2="320" y2="240"/>
+                <line x1="200" y1="115" x2="400" y2="240"/>
+                <line x1="35" y1="150" x2="365" y2="150"/>
+                <line x1="15" y1="178" x2="385" y2="178"/>
+                <line x1="0" y1="210" x2="400" y2="210"/>
+              </g>
+              <!-- Glowing Dimensional Tear -->
+              <path d="M200 28 C192 58, 214 82, 196 118 C185 142, 208 164, 198 188" stroke="#ff5c6f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M200 28 C192 58, 214 82, 196 118 C185 142, 208 164, 198 188" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1" fill="none"/>
+              <!-- Vector Rays Emerging from Rift -->
+              <g stroke="#ff4258" stroke-width="2" stroke-linecap="round">
+                <line x1="200" y1="112" x2="292" y2="56"/>
+                <polygon points="296,53 284,54 289,64" fill="#ff4258"/>
+                <line x1="200" y1="112" x2="112" y2="66"/>
+                <polygon points="107,63 114,73 119,63" fill="#ff4258"/>
+                <line x1="200" y1="112" x2="285" y2="148"/>
+                <polygon points="290,150 282,140 278,151" fill="#ff4258"/>
+              </g>
+              <!-- Hawkins Forest Pine Silhouettes -->
+              <path d="M0 240 L0 120 L18 158 L10 158 L28 195 L20 195 L38 240 Z" fill="#060407"/>
+              <path d="M28 240 L48 100 L66 146 L56 146 L76 192 L65 192 L85 240 Z" fill="#080509"/>
+              <path d="M312 240 L334 112 L352 156 L342 156 L362 198 L352 198 L374 240 Z" fill="#080509"/>
+              <path d="M358 240 L380 95 L398 148 L388 148 L400 185 L400 240 Z" fill="#050306"/>
+              <rect y="195" width="400" height="45" fill="url(#groundGrad1)"/>
+            </svg>
+            <div class="artwork-vignette"></div>
+          </div>
+
+          <div class="card-lock-overlay" aria-hidden="true">
+            <div class="lock-emblem">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <span class="lock-reason">SEALED SECTOR</span>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top-meta">
+              <span class="level-number">LEVEL 01</span>
+              <span class="level-status status-unlocked">UNLOCKED</span>
+            </div>
+
+            <h3 class="level-topic">VECTORS &amp; VECTOR SPACES</h3>
+
+            <p class="level-description">
+              Traverse the haunted woods of Hawkins by mapping basis vectors, linear
+              combinations, and subspace spans to locate the first dimensional tear.
+            </p>
+
+            <div class="card-footer">
+              <div class="threat-meter">
+                <span class="threat-label">THREAT</span>
+                <span class="threat-bars">
+                  <i class="active"></i><i></i><i></i><i></i>
+                </span>
+              </div>
+
+              <button type="button" class="play-level-btn" data-level="1">
+                <span>PLAY</span>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="special-mission-card-btn hidden" data-special-level="1">
+              <span>★ SPECIAL MISSION 01 (+300 XP)</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- LEVEL 2 CARD: MATRICES & DETERMINANTS -->
+        <article class="level-card is-locked" data-level="2" id="level-card-2">
+          <div class="card-artwork artwork-level-2" aria-hidden="true">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" class="level-svg">
+              <defs>
+                <radialGradient id="vaultGlow2" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ff1e38" stop-opacity="0.72"/>
+                  <stop offset="55%" stop-color="#5c0814" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#060508" stop-opacity="0.96"/>
+                </radialGradient>
+              </defs>
+              <rect width="400" height="240" fill="#07050a"/>
+              <rect width="400" height="240" fill="url(#vaultGlow2)"/>
+              <!-- Lab Corridor Perspective -->
+              <g stroke="#8a1a28" stroke-width="1.4" fill="none" stroke-opacity="0.55">
+                <rect x="40" y="20" width="320" height="200"/>
+                <rect x="85" y="45" width="230" height="150"/>
+                <rect x="130" y="70" width="140" height="100"/>
+                <line x1="0" y1="0" x2="130" y2="70"/>
+                <line x1="400" y1="0" x2="270" y2="70"/>
+                <line x1="0" y1="240" x2="130" y2="170"/>
+                <line x1="400" y1="240" x2="270" y2="170"/>
+              </g>
+              <!-- Glowing Matrix Grid & Brackets -->
+              <g stroke="#ff3850" stroke-width="2.5" fill="none">
+                <path d="M152 84 H140 V156 H152"/>
+                <path d="M248 84 H260 V156 H248"/>
+              </g>
+              <g fill="#ff4d63" fill-opacity="0.75">
+                <rect x="160" y="94" width="18" height="14" rx="2"/>
+                <rect x="191" y="94" width="18" height="14" rx="2" fill-opacity="0.35"/>
+                <rect x="222" y="94" width="18" height="14" rx="2"/>
+                <rect x="160" y="114" width="18" height="14" rx="2" fill-opacity="0.35"/>
+                <rect x="191" y="114" width="18" height="14" rx="2"/>
+                <rect x="222" y="114" width="18" height="14" rx="2" fill-opacity="0.35"/>
+                <rect x="160" y="134" width="18" height="14" rx="2"/>
+                <rect x="191" y="134" width="18" height="14" rx="2" fill-opacity="0.35"/>
+                <rect x="222" y="134" width="18" height="14" rx="2"/>
+              </g>
+              <!-- Determinant Lock Rings -->
+              <circle cx="200" cy="120" r="68" stroke="#ff2a43" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="8 6" fill="none"/>
+            </svg>
+            <div class="artwork-vignette"></div>
+          </div>
+
+          <div class="card-lock-overlay" aria-hidden="true">
+            <div class="lock-emblem">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <span class="lock-reason">COMPLETE LEVEL 01 TO UNLOCK</span>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top-meta">
+              <span class="level-number">LEVEL 02</span>
+              <span class="level-status status-locked">LOCKED</span>
+            </div>
+
+            <h3 class="level-topic">MATRICES &amp; DETERMINANTS</h3>
+
+            <p class="level-description">
+              Infiltrate Hawkins Lab's containment vault by inverting transformation
+              matrices and computing determinants before the blast doors seal.
+            </p>
+
+            <div class="card-footer">
+              <div class="threat-meter">
+                <span class="threat-label">THREAT</span>
+                <span class="threat-bars">
+                  <i class="active"></i><i class="active"></i><i></i><i></i>
+                </span>
+              </div>
+
+              <button type="button" class="play-level-btn" data-level="2" aria-disabled="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>LOCKED</span>
+              </button>
+            </div>
+            <button type="button" class="special-mission-card-btn hidden" data-special-level="2">
+              <span>★ SPECIAL MISSION 02 (+300 XP)</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- LEVEL 3 CARD: EIGENVALUES & EIGENVECTORS -->
+        <article class="level-card is-locked" data-level="3" id="level-card-3">
+          <div class="card-artwork artwork-level-3" aria-hidden="true">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" class="level-svg">
+              <defs>
+                <radialGradient id="spireGlow3" cx="50%" cy="38%" r="58%">
+                  <stop offset="0%" stop-color="#ff1a35" stop-opacity="0.78"/>
+                  <stop offset="50%" stop-color="#4d0611" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#050407" stop-opacity="0.98"/>
+                </radialGradient>
+              </defs>
+              <rect width="400" height="240" fill="#060408"/>
+              <rect width="400" height="240" fill="url(#spireGlow3)"/>
+              <!-- Concentric Resonance Fields -->
+              <ellipse cx="200" cy="112" rx="140" ry="52" stroke="#ff2a43" stroke-opacity="0.28" stroke-width="1.2" fill="none" transform="rotate(-14 200 112)"/>
+              <ellipse cx="200" cy="112" rx="100" ry="36" stroke="#ff485e" stroke-opacity="0.45" stroke-width="1.5" fill="none" transform="rotate(18 200 112)"/>
+              <!-- Eigen-Axes -->
+              <line x1="65" y1="158" x2="335" y2="66" stroke="#ff5c70" stroke-width="2" stroke-dasharray="5 4"/>
+              <line x1="120" y1="42" x2="280" y2="182" stroke="#ff2a43" stroke-width="1.6" stroke-opacity="0.7"/>
+              <!-- Mind Shadow Spire & Tendrils -->
+              <path d="M200 18 L222 108 L244 240 L156 240 L178 108 Z" fill="#0b0509" stroke="#ff243e" stroke-opacity="0.45" stroke-width="1.2"/>
+              <path d="M188 92 C145 72, 118 96, 86 78" stroke="#12060b" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M212 92 C255 72, 282 96, 314 78" stroke="#12060b" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M180 132 C132 132, 95 168, 52 162" stroke="#12060b" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M220 132 C268 132, 305 168, 348 162" stroke="#12060b" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <!-- Core Node -->
+              <circle cx="200" cy="112" r="10" fill="#ff243d"/>
+              <circle cx="200" cy="112" r="4" fill="#ffd4d9"/>
+            </svg>
+            <div class="artwork-vignette"></div>
+          </div>
+
+          <div class="card-lock-overlay" aria-hidden="true">
+            <div class="lock-emblem">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <span class="lock-reason">COMPLETE LEVEL 02 TO UNLOCK</span>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top-meta">
+              <span class="level-number">LEVEL 03</span>
+              <span class="level-status status-locked">LOCKED</span>
+            </div>
+
+            <h3 class="level-topic">EIGENVALUES &amp; EIGENVECTORS</h3>
+
+            <p class="level-description">
+              Stabilize the Shadow Spire's psychic resonance in the Upside Down by
+              isolating invariant directions and dominant eigenvalues.
+            </p>
+
+            <div class="card-footer">
+              <div class="threat-meter">
+                <span class="threat-label">THREAT</span>
+                <span class="threat-bars">
+                  <i class="active"></i><i class="active"></i><i class="active"></i><i></i>
+                </span>
+              </div>
+
+              <button type="button" class="play-level-btn" data-level="3" aria-disabled="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>LOCKED</span>
+              </button>
+            </div>
+            <button type="button" class="special-mission-card-btn hidden" data-special-level="3">
+              <span>★ SPECIAL MISSION 03 (+300 XP)</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- LEVEL 4 CARD: SINGULAR VALUE DECOMPOSITION (SVD) -->
+        <article class="level-card is-locked" data-level="4" id="level-card-4">
+          <div class="card-artwork artwork-level-4" aria-hidden="true">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" class="level-svg">
+              <defs>
+                <radialGradient id="coreGlow4" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ff334b" stop-opacity="0.9"/>
+                  <stop offset="35%" stop-color="#9e0b1f" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#050306" stop-opacity="0.98"/>
+                </radialGradient>
+              </defs>
+              <rect width="400" height="240" fill="#050307"/>
+              <rect width="400" height="240" fill="url(#coreGlow4)"/>
+              <!-- SVD Orthogonal Rings (U, Sigma, V^T) -->
+              <circle cx="200" cy="120" r="82" stroke="#ff2a43" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+              <ellipse cx="200" cy="120" rx="88" ry="38" stroke="#ff5e72" stroke-opacity="0.65" stroke-width="1.8" fill="none" transform="rotate(28 200 120)"/>
+              <ellipse cx="200" cy="120" rx="88" ry="38" stroke="#ff3850" stroke-opacity="0.65" stroke-width="1.8" fill="none" transform="rotate(-28 200 120)"/>
+              <!-- Fractured Obsidian Shards -->
+              <polygon points="78,42 126,64 102,94" fill="#0d060a" stroke="#ff3850" stroke-opacity="0.5"/>
+              <polygon points="322,42 298,94 274,64" fill="#0d060a" stroke="#ff3850" stroke-opacity="0.5"/>
+              <polygon points="62,188 118,162 96,208" fill="#0d060a" stroke="#ff3850" stroke-opacity="0.5"/>
+              <polygon points="338,188 304,208 282,162" fill="#0d060a" stroke="#ff3850" stroke-opacity="0.5"/>
+              <!-- Mothergate Singularity Core -->
+              <circle cx="200" cy="120" r="24" fill="#080205" stroke="#ff4d63" stroke-width="2.5"/>
+              <circle cx="200" cy="120" r="11" fill="#ff1e38"/>
+              <circle cx="200" cy="120" r="4" fill="#fff0f2"/>
+            </svg>
+            <div class="artwork-vignette"></div>
+          </div>
+
+          <div class="card-lock-overlay" aria-hidden="true">
+            <div class="lock-emblem">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <span class="lock-reason">COMPLETE LEVEL 03 TO UNLOCK</span>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top-meta">
+              <span class="level-number">LEVEL 04</span>
+              <span class="level-status status-locked">LOCKED</span>
+            </div>
+
+            <h3 class="level-topic">SINGULAR VALUE DECOMPOSITION (SVD)</h3>
+
+            <p class="level-description">
+              Decompose the Mothergate's multidimensional core into orthogonal factors
+              and singular values to seal the Upside Down forever.
+            </p>
+
+            <div class="card-footer">
+              <div class="threat-meter">
+                <span class="threat-label">THREAT</span>
+                <span class="threat-bars">
+                  <i class="active"></i><i class="active"></i><i class="active"></i><i class="active"></i>
+                </span>
+              </div>
+
+              <button type="button" class="play-level-btn" data-level="4" aria-disabled="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>LOCKED</span>
+              </button>
+            </div>
+            <button type="button" class="special-mission-card-btn hidden" data-special-level="4">
+              <span>★ SPECIAL MISSION 04 (+300 XP)</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SECTOR BRIEFING & PORTAL STAGING ==================== -->
+    <section
+      id="briefing-view"
+      class="view"
+      aria-labelledby="briefing-topic-heading"
+      hidden
+    >
+      <div class="briefing-shell">
+        <div class="briefing-topbar">
+          <button type="button" class="btn-ghost" id="briefing-back-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>RETURN TO SECTOR MAP</span>
+          </button>
+
+          <span class="briefing-status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>RIFT PORTAL STAGED</span>
+          </span>
+        </div>
+
+        <div class="briefing-panel">
+          <div class="briefing-meta-row">
+            <span class="level-number" id="briefing-level-tag">LEVEL 01</span>
+            <span class="briefing-agent-tag" id="briefing-agent-tag">AGENT: UNKNOWN</span>
+          </div>
+
+          <h2 id="briefing-topic-heading" class="briefing-topic">VECTORS &amp; VECTOR SPACES</h2>
+          <p class="briefing-description" id="briefing-description"></p>
+
+          <div class="briefing-concepts-header">
+            <span class="dossier-code">TACTICAL FIELD INTEL</span>
+            <p>Select any mathematical module below to inspect its core rift equation:</p>
+          </div>
+
+          <div class="concept-grid" id="briefing-concept-grid"></div>
+
+          <div class="briefing-formula-drawer" id="briefing-formula-drawer" aria-live="polite">
+            <span class="drawer-label" id="drawer-concept-title">SELECT A MODULE ABOVE</span>
+            <code class="drawer-formula" id="drawer-concept-formula">v = c₁v₁ + c₂v₂ + ... + cₙvₙ</code>
+            <p class="drawer-note" id="drawer-concept-note"></p>
+          </div>
+
+          <div class="briefing-launch-row">
+            <button type="button" class="btn-primary launch-mission-btn" id="launch-mission-btn">
+              <span class="btn-text">BEGIN 10-CHALLENGE MISSION</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MATHEMATICAL GAMEPLAY ARENA ==================== -->
+    <section
+      id="gameplay-view"
+      class="view"
+      aria-labelledby="gameplay-level-title"
+      hidden
+    >
+      <div class="gameplay-shell">
+        <div class="gameplay-topbar">
+          <button type="button" class="btn-ghost" id="game-exit-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>EXIT TO SECTORS</span>
+          </button>
+
+          <div class="gameplay-sector-badge">
+            <span class="level-number" id="gameplay-level-badge">LEVEL 01</span>
+            <h2 id="gameplay-level-title" class="gameplay-sector-name">VECTORS &amp; VECTOR SPACES</h2>
+          </div>
+
+          <div class="gameplay-run-stats">
+            <div class="run-stat lives-stat" aria-live="polite" title="Remaining Lives">
+              <span class="run-stat-label">LIVES</span>
+              <div class="lives-display" id="lives-display"></div>
+            </div>
+
+            <div class="timer-widget" id="timer-widget" aria-live="polite" title="Question Countdown Timer">
+              <svg class="timer-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="timer-ring-bg" cx="22" cy="22" r="18"/>
+                <circle class="timer-ring-progress" id="timer-ring-progress" cx="22" cy="22" r="18"/>
+              </svg>
+              <span class="timer-seconds" id="timer-seconds">30s</span>
+            </div>
+
+            <div class="run-stat">
+              <span class="run-stat-label">SCORE</span>
+              <span class="run-stat-value" id="run-score-value">0 / 10</span>
+            </div>
+            <div class="run-stat">
+              <span class="run-stat-label">RUN XP</span>
+              <span class="run-stat-value xp-highlight" id="run-xp-value">0 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar & 10-Question Navigator -->
+        <div class="progress-panel">
+          <div class="progress-meta-row">
+            <span class="progress-text" id="progress-status-text">PROGRESS: 0 / 10 SOLVED</span>
+            <span class="progress-percent" id="progress-percent-text">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="game-progress-track">
+            <div class="progress-fill" id="game-progress-fill"></div>
+          </div>
+          <nav class="question-nav-strip" id="question-nav-strip" aria-label="Question Navigation"></nav>
+        </div>
+
+        <!-- Active Challenge Card -->
+        <article class="question-card" id="question-card">
+          <div class="question-header-row">
+            <span class="question-counter" id="question-counter">CHALLENGE 01 OF 10</span>
+            <span class="question-topic-tag" id="question-topic-tag">SCALARS &amp; VECTORS</span>
+          </div>
+
+          <div class="question-prompt" id="question-prompt"></div>
+
+          <div class="options-grid" id="options-grid" role="group" aria-label="Answer Options"></div>
+
+          <!-- Instant Feedback & Explanation -->
+          <div class="feedback-panel hidden" id="feedback-panel" aria-live="polite">
+            <div class="feedback-header" id="feedback-header">
+              <span class="feedback-badge" id="feedback-badge">SIGNAL STABILIZED</span>
+              <span class="feedback-xp-tag" id="feedback-xp-tag">+100 XP</span>
+            </div>
+            <p class="feedback-explanation" id="feedback-explanation"></p>
+          </div>
+
+          <div class="question-footer-nav">
+            <button type="button" class="btn-ghost" id="prev-question-btn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>PREVIOUS</span>
+            </button>
+
+            <button type="button" class="btn-primary" id="next-question-btn">
+              <span id="next-question-label">NEXT CHALLENGE</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: LEVEL COMPLETION SCREEN ==================== -->
+    <section
+      id="completion-view"
+      class="view"
+      aria-labelledby="completion-heading"
+      hidden
+    >
+      <div class="completion-shell">
+        <div class="completion-card victory-animate" id="completion-card">
+          <div class="completion-rank-badge" id="completion-rank-badge">S-RANK // RIFT SEALED</div>
+          <span class="section-eyebrow" id="completion-sector-tag">LEVEL 01 COMPLETE</span>
+          <h2 id="completion-heading" class="completion-title">SECTOR STABILIZED</h2>
+          <p class="completion-subtitle" id="completion-subtitle"></p>
+
+          <div class="completion-stats-grid">
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">CORRECT ANSWERS</span>
+              <span class="comp-stat-value" id="comp-correct-value">0 / 10</span>
+            </div>
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">ACCURACY</span>
+              <span class="comp-stat-value" id="comp-accuracy-value">0%</span>
+            </div>
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">CHALLENGE + BONUS XP</span>
+              <span class="comp-stat-value xp-highlight" id="comp-xp-value">+0 XP</span>
+            </div>
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">TOTAL AGENT XP</span>
+              <span class="comp-stat-value" id="comp-total-xp-value">0 XP</span>
+            </div>
+          </div>
+
+          <p class="bonus-breakdown-note" id="comp-bonus-note"></p>
+          <div class="unlock-banner" id="completion-unlock-banner" aria-live="polite"></div>
+
+          <div class="completion-actions">
+            <button type="button" class="btn-special" id="comp-special-btn">
+              <span>★ SPECIAL MISSION (+300 XP)</span>
+            </button>
+
+            <button type="button" class="btn-primary" id="comp-next-level-btn">
+              <span>NEXT LEVEL</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button type="button" class="btn-ghost" id="comp-replay-btn">
+              <span>REPLAY</span>
+            </button>
+
+            <button type="button" class="btn-ghost" id="comp-levels-btn">
+              <span>LEVEL SELECT</span>
+            </button>
+
+            <button type="button" class="btn-ghost" id="comp-home-btn">
+              <span>HOME</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: GAME OVER SCREEN ==================== -->
+    <section
+      id="gameover-view"
+      class="view"
+      aria-labelledby="gameover-heading"
+      hidden
+    >
+      <div class="completion-shell">
+        <div class="gameover-card">
+          <span class="gameover-code">CRITICAL BREACH // 0 LIVES REMAINING</span>
+          <h2 id="gameover-heading" class="gameover-title glitch-text" data-text="GAME OVER">GAME OVER</h2>
+          <p class="gameover-subtitle" id="gameover-subtitle">
+            The Upside Down overwhelmed your psychic shield before the rift could be sealed.
+          </p>
+
+          <div class="gameover-stats-row">
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">SECTOR</span>
+              <span class="comp-stat-value" id="gameover-sector-value">LEVEL 01</span>
+            </div>
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">CHALLENGES SOLVED</span>
+              <span class="comp-stat-value" id="gameover-solved-value">0 / 10</span>
+            </div>
+            <div class="comp-stat-box">
+              <span class="comp-stat-label">TOTAL AGENT XP</span>
+              <span class="comp-stat-value xp-highlight" id="gameover-xp-value">0 XP</span>
+            </div>
+          </div>
+
+          <div class="completion-actions">
+            <button type="button" class="btn-primary" id="gameover-restart-btn">
+              <span>RESTART MISSION</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.68M4 4v4.68h4.68" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button type="button" class="btn-ghost" id="gameover-levels-btn">
+              <span>LEVEL SELECT</span>
+            </button>
+
+            <button type="button" class="btn-ghost" id="gameover-home-btn">
+              <span>HOME</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ACHIEVEMENTS MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="achievements-modal" role="dialog" aria-modal="true" aria-labelledby="achievements-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="dossier-code">HAWKINS LAB // COMMENDATIONS</span>
+          <h2 id="achievements-modal-title" class="dossier-title">AGENT ACHIEVEMENTS</h2>
+        </div>
+        <button type="button" class="btn-ghost modal-close-btn" id="close-achievements-btn" aria-label="Close Achievements">
+          <span>✕</span>
+        </button>
+      </div>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LEADERBOARD MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
+    <div class="modal-panel leaderboard-panel">
+      <div class="modal-header">
+        <div>
+          <span class="dossier-code">HAWKINS LAB // SQL DATABASE RANKINGS</span>
+          <h2 id="leaderboard-modal-title" class="dossier-title">AGENT LEADERBOARD</h2>
+        </div>
+        <button type="button" class="btn-ghost modal-close-btn" id="close-leaderboard-btn" aria-label="Close Leaderboard">
+          <span>✕</span>
+        </button>
+      </div>
+      <p class="leaderboard-status" id="leaderboard-status">LOADING GLOBAL RANKINGS...</p>
+      <div class="leaderboard-table-wrap">
+        <table class="leaderboard-table" aria-label="Global Agent Rankings">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>AGENT</th>
+              <th>SECTORS</th>
+              <th>TOTAL XP</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

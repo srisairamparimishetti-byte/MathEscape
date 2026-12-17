@@ -1,0 +1,15 @@
+{
+  "name": "stranger-maths-upside-down",
+  "version": "2.0.0",
+  "description": "STRANGER MATHS – Escape the Upside Down full-stack linear algebra adventure game with SQL database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
