@@ -16,12 +16,6 @@ export const DevDebugPanel: React.FC = () => {
     playSound,
   } = useGame();
 
-  // Show only in development mode
-  const isDevMode = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV ?? true;
-  if (!isDevMode) {
-    return null;
-  }
-
   const handleAction = (action: () => void) => {
     playSound('click');
     action();

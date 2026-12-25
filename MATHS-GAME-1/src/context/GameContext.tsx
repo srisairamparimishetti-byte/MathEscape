@@ -38,7 +38,6 @@ interface GameContextType {
 const STORAGE_SESSION_KEY = 'stat_escape_game_session';
 const STORAGE_PLAYER_KEY = 'stat_escape_player_name';
 const STORAGE_THEME_KEY = 'statistical_escape_theme';
-const SESSION_INTRO_PLAYED_KEY = 'mathrift_intro_played';
 
 const initialGameState: GameState = {
   phase: 'INTRO_VIDEO',
@@ -96,7 +95,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedPlayerName = localStorage.getItem(STORAGE_PLAYER_KEY);
       const savedSessionRaw = localStorage.getItem(STORAGE_SESSION_KEY);
       const savedTheme = (localStorage.getItem(STORAGE_THEME_KEY) as AppThemeMode) || 'red';
-      const introPlayedThisSession = sessionStorage.getItem(SESSION_INTRO_PLAYED_KEY) === 'true';
 
       let base = { ...initialGameState, theme: savedTheme };
 
@@ -106,24 +104,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (savedSessionRaw) {
         const parsed = JSON.parse(savedSessionRaw);
-        let restoredPhase: GamePhase = (parsed.phase === 'SHOWCASE' || !parsed.phase)
-          ? (savedPlayerName ? 'LOBBY' : 'LANDING')
-          : parsed.phase;
-
-        if (!introPlayedThisSession && (restoredPhase === 'LANDING' || restoredPhase === 'INTRO_VIDEO')) {
-          restoredPhase = 'INTRO_VIDEO';
-        } else if (introPlayedThisSession && restoredPhase === 'INTRO_VIDEO') {
-          restoredPhase = 'LANDING';
-        }
-
         return {
           ...base,
           theme: parsed.theme || savedTheme,
-          selectedDifficulty: parsed.selectedDifficulty || null,
-          currentLevelIndex: typeof parsed.currentLevelIndex === 'number' ? parsed.currentLevelIndex : 0,
+          selectedDifficulty: null,
+          currentLevelIndex: 0,
           escapesCount: typeof parsed.escapesCount === 'number' ? parsed.escapesCount : 0,
-          missionStatus: parsed.missionStatus || 'none',
-          phase: restoredPhase,
+          missionStatus: 'none',
+          phase: 'INTRO_VIDEO',
           player: {
             ...base.player,
             totalXP: typeof parsed.totalXP === 'number' ? parsed.totalXP : 0,
