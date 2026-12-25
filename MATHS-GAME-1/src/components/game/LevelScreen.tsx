@@ -111,7 +111,7 @@ export const LevelScreen: React.FC = () => {
       {/* Footer */}
       <footer className="w-full flex items-center justify-between font-mono text-[11px] text-slate-400 border-t border-red-500/10 pt-3">
         <div>PROTOCOL // LEVEL HUB</div>
-        <div className="text-red-400/80 font-bold uppercase">"STATISTICAL ESCAPE PROTOCOL"</div>
+        <div className="text-red-400/80 font-bold uppercase">"MATHRIFT ESCAPE PROTOCOL"</div>
         <div>STATUS // STABLE</div>
       </footer>
     </div>

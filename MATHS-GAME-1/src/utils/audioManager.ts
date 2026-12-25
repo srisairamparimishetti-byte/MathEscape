@@ -8,6 +8,7 @@ import { SciFiSoundName } from '../types/game';
 class SciFiAudioManager {
   private ctx: AudioContext | null = null;
   private muted: boolean = false;
+  private cinematicActive: boolean = false;
   private volume: number = 0.3;
 
   constructor() {
@@ -31,6 +32,15 @@ class SciFiAudioManager {
     return this.muted;
   }
 
+  public setCinematicActive(active: boolean) {
+    this.cinematicActive = active;
+    if (active && this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    } else if (!active && this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
   public toggleMute(): boolean {
     this.muted = !this.muted;
     localStorage.setItem('stat_escape_muted', String(this.muted));
@@ -41,7 +51,7 @@ class SciFiAudioManager {
   }
 
   public playSound(name: SciFiSoundName) {
-    if (this.muted) return;
+    if (this.muted || this.cinematicActive) return;
     
     try {
       this.initCtx();

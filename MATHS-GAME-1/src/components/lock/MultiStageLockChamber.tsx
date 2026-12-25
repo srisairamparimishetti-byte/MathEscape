@@ -4,6 +4,7 @@ import { Lock, CheckCircle2, ArrowRight, Sparkles, HelpCircle } from 'lucide-rea
 import { useGame } from '../../context/GameContext';
 import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
+import { SecretCodeVault } from './SecretCodeVault';
 import { generateEngineCode, decodeAlphabetCode, validateDecodedCode } from '../../utils/decodingEngine';
 
 interface MultiStageLockChamberProps {
@@ -87,22 +88,16 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
 
     setTimeout(() => {
       setIsValidating(false);
-      const cleanUser = inputCode.trim();
-      const cleanTarget = expectedQuestionCode.trim();
+      const cleanUser = inputCode.trim().toUpperCase().replace(/\s+/g, '');
+      const cleanTarget = expectedQuestionCode.trim().toUpperCase().replace(/\s+/g, '');
 
-      const isMatch =
-        cleanUser === cleanTarget ||
-        cleanUser.toUpperCase() === cleanTarget.toUpperCase() ||
-        (cleanTarget.toLowerCase() === 'cb' && (cleanUser.toLowerCase() === 'cb' || cleanUser.toLowerCase() === 'cbno')) ||
-        (cleanTarget.toLowerCase() === 'cbno' && (cleanUser.toLowerCase() === 'cb' || cleanUser.toLowerCase() === 'cbno')) ||
-        cleanUser === '1518';
+      const isMatch = cleanUser.length > 0 && cleanUser === cleanTarget;
 
       if (isMatch) {
-        // SUCCESS: Question Code Accepted!
+        // SUCCESS: Secret Code Accepted!
         playSound('access_granted');
         playSound('xp_gain');
 
-        // Confetti celebration
         confetti({
           particleCount: 150,
           spread: 90,
@@ -110,19 +105,18 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
           colors: ['#EF4444', '#F59E0B', '#10B981', '#FFFFFF'],
         });
 
-        // Store code in Context state
         setEngineCode(levelNumber, alphabeticalEngineCode, expectedQuestionCode, expectedDecodedDigits);
         if (levelNumber === 4) {
           saveFinalEngineCodes(alphabeticalEngineCode, expectedDecodedDigits);
         }
 
-        addXP(xpReward, `SOLVED LEVEL ${levelNumber} PUZZLE LOCK`);
+        addXP(xpReward, `SOLVED LEVEL ${levelNumber} SECURITY LOCK`);
         setStage('COMPLETION_CELEBRATION');
       } else {
-        // INCORRECT Question Code
+        // INCORRECT Secret Code
         playSound('access_denied');
         setIsShaking(true);
-        setErrorMessage('INCORRECT QUESTION CODE. CHECK YOUR ACQUIRED CODE FRAGMENTS.');
+        setErrorMessage('ACCESS DENIED — INCORRECT SECRET CODE. CHECK YOUR ACQUIRED SECRET CODE VAULT.');
 
         setTimeout(() => setIsShaking(false), 500);
       }
@@ -196,7 +190,7 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
           <span className="font-tech text-xs font-bold tracking-widest text-slate-100 uppercase">
-            STATISTICAL ESCAPE // LEVEL 0{levelNumber}
+            LINEAR ALGEBRA MATHRIFT // LEVEL 0{levelNumber}
           </span>
         </div>
         <div className="text-red-400 font-bold font-tech uppercase">{securityLabel}</div>
@@ -214,12 +208,15 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
           >
             <div className="text-center space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/40 text-red-400 text-xs font-bold font-tech uppercase tracking-wider">
-                <Lock className="w-3.5 h-3.5" /> STAGE 1 // QUESTION CODE OVERRIDE
+                <Lock className="w-3.5 h-3.5" /> SECURITY DOOR KEYPAD // LEVEL 0{levelNumber}
               </div>
               <p className="text-xs text-slate-300">
-                ENTER THE NUMERICAL OR ALPHANUMERIC QUESTION CODE GENERATED FROM YOUR SOLVED STATISTICAL PUZZLES.
+                ENTER THE COMBINED SECRET CODE FROM YOUR TWO SOLVED LINEAR ALGEBRA PUZZLES.
               </p>
             </div>
+
+            {/* Acquired Secret Code Vault (Hidden by Default, Reveal/Hide Toggle) */}
+            <SecretCodeVault levelNumber={levelNumber} />
 
             {/* Code Input Display */}
             <div className="p-4 rounded-xl bg-[#080000] border-2 border-red-500/40 text-center shadow-[inset_0_0_20px_rgba(220,38,38,0.2)] space-y-1">
@@ -473,17 +470,17 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-xs font-tech text-amber-400 font-bold tracking-widest uppercase block">
-                CONGRATULATIONS AGENT!
-              </span>
-              <h2 className="font-tech text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-200 to-red-500 uppercase tracking-wider">
-                LEVEL 0{levelNumber} COMPLETED!
-              </h2>
-              <p className="text-xs text-slate-300 max-w-md mx-auto">
-                YOU HAVE SUCCESSFULLY SOLVED ALL STATISTICAL PUZZLES FOR LEVEL 0{levelNumber}.
-              </p>
-            </div>
+              <div className="space-y-2">
+                <span className="text-xs font-tech text-emerald-400 font-bold tracking-widest uppercase block">
+                  ACCESS GRANTED // CODE VERIFIED
+                </span>
+                <h2 className="font-tech text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-200 to-red-500 uppercase tracking-wider">
+                  LEVEL 0{levelNumber} DOOR UNLOCKED!
+                </h2>
+                <p className="text-xs text-slate-300 max-w-md mx-auto">
+                  PROCEED TO OPEN THE SECURITY DOOR AND ENTER THE NEXT SECTOR.
+                </p>
+              </div>
 
             {/* Saved Engine Code Summary Badge */}
             <div className="p-4 rounded-xl bg-[#080000] border border-amber-500/40 text-center space-y-2 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
@@ -520,7 +517,7 @@ export const MultiStageLockChamber: React.FC<MultiStageLockChamberProps> = ({
 
       {/* Footer */}
       <footer className="relative z-20 text-[10px] text-red-500/60 font-tech uppercase tracking-widest">
-        "STATISTICAL ESCAPE PROTOCOL // MULTI-STAGE CIPHER ENGINE"
+        "MATHRIFT ESCAPE PROTOCOL // THINK. SOLVE. SURVIVE."
       </footer>
     </div>
   );

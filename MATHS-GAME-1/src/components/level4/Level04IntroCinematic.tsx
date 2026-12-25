@@ -4,6 +4,7 @@ import { useGame } from '../../context/GameContext';
 import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
 import { StatusBadge } from '../ui/StatusBadge';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface Level04IntroCinematicProps {
   onComplete: () => void;
@@ -19,8 +20,8 @@ export const Level04IntroCinematic: React.FC<Level04IntroCinematicProps> = ({ on
   return (
     <div className="relative z-20 min-h-screen w-full flex items-center justify-center p-4 select-none bg-[#050000]/95 font-mono">
       <GlassPanel
-        title="ZONE 04 ACCESSED // STATISTICAL LABORATORY"
-        subtitle="FINAL ROOKIE PROTOCOL INITIALIZING"
+        title={`ZONE 04 ACCESSED // ${OFFICIAL_LEVEL_TOPICS[4].name}`}
+        subtitle="FINAL PROTOCOL INITIALIZING"
         badge={<StatusBadge status="LEVEL 04 UNLOCKED" variant="red" />}
         glowColor="red"
         className="w-full max-w-2xl text-center space-y-6 animate-[fadeIn_0.5s_ease-out]"
@@ -31,10 +32,10 @@ export const Level04IntroCinematic: React.FC<Level04IntroCinematicProps> = ({ on
 
         <div className="space-y-2">
           <span className="text-xs font-tech font-bold text-red-400 block tracking-[0.3em] uppercase">
-            ZONE 04 — LEVEL 04
+            {OFFICIAL_LEVEL_TOPICS[4].levelLabel}
           </span>
           <h2 className="font-tech text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-300 via-white to-rose-300 uppercase tracking-widest">
-            STATISTICAL LAB
+            {OFFICIAL_LEVEL_TOPICS[4].name}
           </h2>
           <p className="text-xs italic text-slate-300 font-sans">"WHERE EVERY NUMBER MATTERS."</p>
         </div>
@@ -48,19 +49,19 @@ export const Level04IntroCinematic: React.FC<Level04IntroCinematicProps> = ({ on
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300">
             <div className="p-2.5 rounded bg-red-950/40 border border-red-500/30 flex items-center justify-between">
-              <span>01 — CENTRAL TENDENCY</span>
+              <span>01 — {OFFICIAL_LEVEL_TOPICS[1].name}</span>
               <span className="text-rose-400 font-bold">✓</span>
             </div>
             <div className="p-2.5 rounded bg-red-950/40 border border-red-500/30 flex items-center justify-between">
-              <span>02 — PROBABILITY</span>
+              <span>02 — {OFFICIAL_LEVEL_TOPICS[2].name}</span>
               <span className="text-rose-400 font-bold">✓</span>
             </div>
             <div className="p-2.5 rounded bg-red-950/40 border border-red-500/30 flex items-center justify-between">
-              <span>03 — HYPOTHESIS ENGINE</span>
+              <span>03 — {OFFICIAL_LEVEL_TOPICS[3].name}</span>
               <span className="text-rose-400 font-bold">✓</span>
             </div>
             <div className="p-2.5 rounded bg-red-950/60 border-2 border-red-400 flex items-center justify-between font-bold text-red-300">
-              <span>04 — STATISTICAL LAB</span>
+              <span>04 — {OFFICIAL_LEVEL_TOPICS[4].name}</span>
               <span className="text-red-300 animate-pulse">ACTIVE</span>
             </div>
           </div>
@@ -77,7 +78,7 @@ export const Level04IntroCinematic: React.FC<Level04IntroCinematicProps> = ({ on
             onClick={onComplete}
             icon={<ArrowRight className="w-5 h-5" />}
           >
-            INITIALIZE STATISTICAL LAB
+            INITIALIZE {OFFICIAL_LEVEL_TOPICS[4].name}
           </FuturisticButton>
         </div>
       </GlassPanel>

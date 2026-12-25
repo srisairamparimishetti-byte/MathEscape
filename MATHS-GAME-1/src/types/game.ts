@@ -49,6 +49,11 @@ export type PuzzleQuestionType =
 
 export type CodeMode = 'answer' | 'custom' | 'optionLetter' | 'optionNumber' | 'formatted';
 
+export interface MatrixDisplay {
+  label?: string;
+  rows: (number | string)[][];
+}
+
 export interface StatisticalPuzzle {
   id: string;
   levelId: string;
@@ -62,8 +67,10 @@ export interface StatisticalPuzzle {
   questionText: string;
   questionType: PuzzleQuestionType;
   dataPoints?: number[];
+  matrices?: MatrixDisplay[];
   options?: { key: string; text: string; code?: string }[];
   correctAnswer: string | number;
+  acceptableAnswers?: string[];
   answerFormat: string;
   codeFragment: string;
   codeMode: CodeMode;
@@ -73,6 +80,9 @@ export interface StatisticalPuzzle {
   pointsXP: number;
   order: number;
   nextPuzzleId: string | null;
+  isBonusWeaponQuestion?: boolean;
+  weaponName?: string;
+  weaponDescription?: string;
 }
 
 export interface CodeFragmentRecord {
@@ -195,6 +205,13 @@ export interface GameState {
   currentLockIndex: number;
   currentPuzzle: StatisticalPuzzle | null;
   codeFragments: CodeFragmentRecord[];
+  levelQuestions: Record<number, StatisticalPuzzle[]>;
+  unlockedWeapons: number[];
+  missionStartTime: number | null;
+  missionAttemptId: string;
+  playedCinematics: Record<string, boolean>;
+  correctAnswersCount: number;
+  wrongAttemptsCount: number;
   currentLockState: LockState;
   engineCodes: EngineCodesState;
   escapesCount: number;

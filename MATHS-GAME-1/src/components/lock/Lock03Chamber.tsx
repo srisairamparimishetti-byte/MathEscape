@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getLockConfig } from '../../data/lockData';
-import { Lock03CinematicIntro } from './Lock03CinematicIntro';
-import { Level04IntroCinematic } from '../level4/Level04IntroCinematic';
-import { Level04Placeholder } from '../level4/Level04Placeholder';
 import { MultiStageLockChamber } from './MultiStageLockChamber';
+import { Level3CombatCinematic } from './Level3CombatCinematic';
+import { SecurityDoor } from './SecurityDoor';
 import { useGame } from '../../context/GameContext';
 
-export const Lock03Chamber: React.FC = () => {
-  const { state, startLevel, playSound } = useGame();
+type Lock3Stage = 'COMBAT_CINEMATIC' | 'KEYPAD' | 'DOOR_OPENING';
 
-  const [hasPlayedCinematic, setHasPlayedCinematic] = useState(true);
-  const [showLevel4Intro, setShowLevel4Intro] = useState(false);
-  const [showLevel4Placeholder, setShowLevel4Placeholder] = useState(false);
+export const Lock03Chamber: React.FC = () => {
+  const { state, startLevel, playSound, getLevelSecretCode } = useGame();
+
+  const [enemyDefeated, setEnemyDefeated] = useState(false);
+  const [stage, setStage] = useState<Lock3Stage>('COMBAT_CINEMATIC');
+  const [doorUnlocked, setDoorUnlocked] = useState(false);
+  const hasAdvancedFromDoorRef = useRef(false);
 
   const currentDiff = state.selectedDifficulty || 'ROOKIE';
   const lockIdMap: Record<string, string> = {
@@ -22,42 +24,71 @@ export const Lock03Chamber: React.FC = () => {
   };
   const lockConfig = getLockConfig(lockIdMap[currentDiff] || 'lock-03');
 
-  const handleProceedToLevel4 = () => {
-    playSound('click');
-    startLevel(4);
-  };
+  useEffect(() => {
+    if (stage !== 'DOOR_OPENING') return;
 
-  // Render Cinematic Entry Intro first if not played
-  if (!hasPlayedCinematic) {
-    return <Lock03CinematicIntro onComplete={() => setHasPlayedCinematic(true)} />;
-  }
+    hasAdvancedFromDoorRef.current = false;
+    setDoorUnlocked(false);
+    playSound('lock_tick');
 
-  // Render Level 04 Intro Cinematic
-  if (showLevel4Intro) {
+    const unlockTimer = setTimeout(() => {
+      setDoorUnlocked(true);
+      playSound('access_granted');
+    }, 900);
+
+    const proceedTimer = setTimeout(() => {
+      if (!hasAdvancedFromDoorRef.current) {
+        hasAdvancedFromDoorRef.current = true;
+        startLevel(4);
+      }
+    }, 2600);
+
+    return () => {
+      clearTimeout(unlockTimer);
+      clearTimeout(proceedTimer);
+    };
+  }, [stage, playSound, startLevel]);
+
+  if (stage === 'COMBAT_CINEMATIC' && !enemyDefeated) {
     return (
-      <Level04IntroCinematic
+      <Level3CombatCinematic
         onComplete={() => {
-          setShowLevel4Intro(false);
-          setShowLevel4Placeholder(true);
+          setEnemyDefeated(true);
+          setStage('KEYPAD');
         }}
       />
     );
   }
 
-  // Render Level 04 Placeholder
-  if (showLevel4Placeholder) {
-    return <Level04Placeholder />;
+  if (stage === 'DOOR_OPENING') {
+    return (
+      <div className="relative min-h-screen w-full flex flex-col items-center justify-center p-6 bg-[#050000] select-none">
+        <div className="w-full max-w-md space-y-6 text-center">
+          <SecurityDoor
+            isUnlocked={doorUnlocked}
+            isUnlocking={!doorUnlocked}
+            title={lockConfig.title || 'LOCK 03 — EIGENVALUES AND EIGENVECTORS'}
+            securityLabel={lockConfig.securityLabel || 'SECURITY LEVEL: ROOKIE'}
+          />
+          <p className="font-tech text-xs tracking-widest uppercase text-red-400 animate-pulse">
+            {doorUnlocked ? 'AIRLOCK OPEN — PROCEEDING TO LEVEL 04...' : 'VERIFYING OVERRIDE — OPENING SECURITY DOOR...'}
+          </p>
+        </div>
+      </div>
+    );
   }
+
+  const levelSecret = getLevelSecretCode(3);
 
   return (
     <MultiStageLockChamber
       levelNumber={3}
-      expectedQuestionCode={lockConfig.expectedCode}
-      lockTitle={lockConfig.title || "LOCK 03 — HYPOTHESIS ACCESS"}
-      lockSubtitle={lockConfig.subtitle || "DEEP ANALYTICAL SECURITY CHAMBER ZONE 03"}
+      expectedQuestionCode={levelSecret.combinedCode || lockConfig.expectedCode}
+      lockTitle={lockConfig.title || 'LOCK 03 — EIGENVALUES AND EIGENVECTORS'}
+      lockSubtitle={lockConfig.subtitle || 'DEEP ANALYTICAL SECURITY CHAMBER ZONE 03'}
       xpReward={lockConfig.xpReward}
       onUnlocked={() => {
-        handleProceedToLevel4();
+        setStage('DOOR_OPENING');
       }}
     />
   );

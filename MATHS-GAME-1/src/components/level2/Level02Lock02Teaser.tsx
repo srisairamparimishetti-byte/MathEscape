@@ -5,6 +5,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
 import { StatusBadge } from '../ui/StatusBadge';
 import { CodeFragmentRecord } from '../../types/game';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface Level02Lock02TeaserProps {
   level2Fragments: CodeFragmentRecord[];
@@ -33,7 +34,7 @@ export const Level02Lock02Teaser: React.FC<Level02Lock02TeaserProps> = ({
       </div>
 
       <GlassPanel
-        title="PROBABILITY CHAMBER CLEARED // LEVEL 02 COMPLETE"
+        title={`${OFFICIAL_LEVEL_TOPICS[2].name} CLEARED // ${OFFICIAL_LEVEL_TOPICS[2].levelLabel} COMPLETE`}
         subtitle="COMBINED OVERRIDE CODE GENERATED FOR LOCK 02"
         badge={<StatusBadge status="LEVEL 02 COMPLETE" variant="red" />}
         glowColor="green"

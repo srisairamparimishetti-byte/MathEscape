@@ -4,6 +4,7 @@ import { useGame } from '../../context/GameContext';
 import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
 import { StatusBadge } from '../ui/StatusBadge';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 export const RookieLockHandoff: React.FC = () => {
   const { state, resetMission, setPhase, playSound } = useGame();
@@ -22,7 +23,7 @@ export const RookieLockHandoff: React.FC = () => {
   return (
     <div className="relative z-10 min-h-screen w-full flex items-center justify-center p-4 select-none bg-[#050000]/90">
       <GlassPanel
-        title="ROOKIE PROTOCOL // LEVEL 01 COMPLETE"
+        title={`${OFFICIAL_LEVEL_TOPICS[1].levelLabel} COMPLETE // ${OFFICIAL_LEVEL_TOPICS[1].name}`}
         subtitle="COMBINED OVERRIDE CODE GENERATED"
         badge={<StatusBadge status="READY FOR LOCK 01" variant="red" />}
         glowColor="red"

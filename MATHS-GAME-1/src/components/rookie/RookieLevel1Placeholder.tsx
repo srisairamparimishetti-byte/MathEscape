@@ -4,6 +4,7 @@ import { useGame } from '../../context/GameContext';
 import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
 import { StatusBadge } from '../ui/StatusBadge';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface RookieLevel1PlaceholderProps {
   onReplayIntro: () => void;
@@ -22,8 +23,8 @@ export const RookieLevel1Placeholder: React.FC<RookieLevel1PlaceholderProps> = (
   return (
     <div className="relative z-10 min-h-screen w-full flex items-center justify-center p-4 select-none bg-[#050000]/85">
       <GlassPanel
-        title="ROOKIE PROTOCOL // LEVEL 01"
-        subtitle="CENTRAL TENDENCY (MEAN & MEDIAN)"
+        title={`PROTOCOL // ${OFFICIAL_LEVEL_TOPICS[1].levelLabel}`}
+        subtitle={OFFICIAL_LEVEL_TOPICS[1].name}
         badge={<StatusBadge status="LEVEL 01" variant="primary" />}
         glowColor="red"
         className="w-full max-w-2xl text-center space-y-6"
@@ -34,10 +35,10 @@ export const RookieLevel1Placeholder: React.FC<RookieLevel1PlaceholderProps> = (
 
         <div className="space-y-1">
           <h2 className="font-tech text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-white to-rose-400 uppercase tracking-widest">
-            LEVEL 01: CENTRAL TENDENCY
+            {OFFICIAL_LEVEL_TOPICS[1].levelLabel}: {OFFICIAL_LEVEL_TOPICS[1].name}
           </h2>
           <p className="font-mono text-xs text-red-300 font-bold uppercase tracking-widest">
-            CONCEPTS: MEAN & MEDIAN // LOCK OVERRIDE PROTOCOL
+            LOCK OVERRIDE PROTOCOL
           </p>
         </div>
 

@@ -27,8 +27,8 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     badge: 'ROOKIE PROTOCOL // SECTOR ALPHA',
     role: 'CADET ANALYST',
     security: 'SECURITY: LOW',
-    focus: 'Descriptive Statistics & Central Tendency',
-    description: 'Welcome Cadet. Learn fundamental statistical concepts and execute your first facility escape.',
+    focus: 'Vectors, Matrices, Eigenvalues & SVD',
+    description: 'Welcome Cadet. Master fundamental linear algebra concepts and execute your first facility escape.',
     topics: [
       'Compute Arithmetic & Weighted Mean',
       'Identify Median & Interquartile Range (IQR)',
@@ -36,12 +36,12 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     ]
   },
   INTERMEDIATE: {
-    title: 'STATISTICAL OPERATIONS FACILITY',
+    title: 'MATHRIFT OPERATIONS FACILITY',
     badge: 'INTERMEDIATE PROTOCOL // ANALYST II',
     role: 'DEVELOPING ANALYST',
     security: 'SECURITY: MODERATE',
-    focus: 'Industrial Operations & Variance Analysis',
-    description: 'Welcome Analyst II. Analyze deeper industrial statistical systems and variance metrics.',
+    focus: 'Industrial Operations & Matrix Analysis',
+    description: 'Welcome Analyst II. Analyze deeper matrix systems and determinant metrics.',
     topics: [
       'Compute Sample & Population Variance (s² & σ²)',
       'Calculate Standard Deviation & Z-Score Transformations',
@@ -49,12 +49,12 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     ]
   },
   ADVANCED: {
-    title: 'STATISTICAL INTELLIGENCE DIVISION',
+    title: 'MATHRIFT INTELLIGENCE DIVISION',
     badge: 'ADVANCED PROTOCOL // SENIOR ANALYST',
     role: 'ADVANCED ANALYST',
     security: 'SECURITY: HIGH',
-    focus: 'Statistical Intelligence & Inference Core',
-    description: 'Welcome Senior Analyst. Execute advanced statistical reasoning and hypothesis decision trees.',
+    focus: 'Linear Algebra Intelligence & Spectral Core',
+    description: 'Welcome Senior Analyst. Execute advanced eigenvalue reasoning and matrix diagonalization.',
     topics: [
       'Analyze Probability Matrices & Bayes Theorem',
       'Execute Parameter Estimation & Inference Core',
@@ -62,11 +62,11 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     ]
   },
   EXPERT: {
-    title: 'STATISTICAL OMEGA FACILITY',
+    title: 'MATHRIFT OMEGA FACILITY',
     badge: 'EXPERT PROTOCOL // OMEGA RESTRICTED',
     role: 'MASTER ANALYST',
     security: 'SECURITY: OMEGA RESTRICTED',
-    focus: 'Omega Statistics & Singularity Overrides',
+    focus: 'Omega Linear Algebra & SVD Overrides',
     description: 'Welcome Master Analyst. This is the ultimate containment facility. Every code matters.',
     topics: [
       'Solve Omega Descriptive & Regression Equations',
@@ -130,7 +130,7 @@ export const FacilityProtocolModal: React.FC<FacilityProtocolModalProps> = ({
               <Terminal className="w-4 h-4 text-red-500" /> MANDATE DIRECTIVE:
             </div>
             <p className="leading-relaxed text-red-100">
-              {config.description} To escape, you must solve every statistical puzzle across the 4 facility sectors.
+              {config.description} To escape, you must solve every linear algebra puzzle across the 4 facility sectors.
             </p>
           </div>
 

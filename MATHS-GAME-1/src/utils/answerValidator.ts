@@ -57,7 +57,25 @@ export function validateAnswer(userAnswer: string, puzzle: StatisticalPuzzle): V
 
     case 'yesno':
     case 'text': {
-      isCorrect = normalizedUser.toUpperCase() === expectedRaw.toUpperCase();
+      const cleanUser = normalizedUser.toLowerCase().replace(/\s+/g, ' ');
+      const cleanExpected = expectedRaw.toLowerCase().replace(/\s+/g, ' ');
+      isCorrect = cleanUser === cleanExpected;
+
+      if (!isCorrect && puzzle.acceptableAnswers && puzzle.acceptableAnswers.length > 0) {
+        isCorrect = puzzle.acceptableAnswers.some(
+          (acc) => acc.trim().toLowerCase().replace(/\s+/g, ' ') === cleanUser
+        );
+      }
+
+      if (!isCorrect && puzzle.answerFormat === 'pair') {
+        const userNums = normalizedUser.match(/-?\d+(\.\d+)?/g) || [];
+        const expectedNums = expectedRaw.match(/-?\d+(\.\d+)?/g) || [];
+        if (userNums.length >= 2 && userNums.length === expectedNums.length) {
+          const sortedUser = [...userNums].map(Number).sort((a, b) => a - b);
+          const sortedExp = [...expectedNums].map(Number).sort((a, b) => a - b);
+          isCorrect = sortedUser.every((val, idx) => Math.abs(val - sortedExp[idx]) < 0.001);
+        }
+      }
       break;
     }
 

@@ -32,7 +32,7 @@ export const CHARACTER_OPTIONS: CharacterOption[] = [
     id: 'char-max',
     name: 'MAX',
     role: 'HIGH-SPEED SURVIVALIST',
-    specialty: 'Agility & Statistical Speed Solving',
+    specialty: 'Agility & Linear Algebra Speed Solving',
     imageSrc: '/characters/max.jpg',
     quote: '"Never back down from an impossible escape code."',
     badgeColor: 'border-rose-500 text-rose-300 bg-red-950/60',

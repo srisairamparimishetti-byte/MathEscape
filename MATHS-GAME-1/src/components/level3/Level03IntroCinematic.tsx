@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Sigma, Layers, ShieldCheck, Zap } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { FuturisticButton } from '../ui/FuturisticButton';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface Level03IntroCinematicProps {
   onComplete: () => void;
@@ -75,10 +76,10 @@ export const Level03IntroCinematic: React.FC<Level03IntroCinematicProps> = ({ on
         {step === 'ANALYTICAL_CORE' && (
           <div className="space-y-4 animate-[fadeIn_0.5s_ease-out]">
             <span className="text-red-400 font-tech font-bold text-xs tracking-[0.3em] uppercase block">
-              ACCESSING ANALYTICAL CORE
+              {OFFICIAL_LEVEL_TOPICS[3].levelLabel}
             </span>
             <h1 className="font-tech text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-300 via-white to-rose-300 uppercase tracking-widest">
-              HYPOTHESIS ENGINE
+              {OFFICIAL_LEVEL_TOPICS[3].name}
             </h1>
             <p className="text-xs text-slate-400 italic font-sans">"WHEN DATA CHALLENGES ASSUMPTIONS."</p>
           </div>

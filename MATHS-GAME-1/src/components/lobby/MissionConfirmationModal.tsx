@@ -96,7 +96,7 @@ export const MissionConfirmationModal: React.FC<MissionConfirmationModalProps> =
           {/* Statistical Topics Checklist */}
           <div className="space-y-2">
             <span className="text-xs font-tech font-bold text-slate-300 uppercase tracking-wider block">
-              STATISTICAL TOPICS INCLUDED:
+              LINEAR ALGEBRA TOPICS INCLUDED:
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-slate-300">
               {station.statisticalTopics.map((topic, i) => (

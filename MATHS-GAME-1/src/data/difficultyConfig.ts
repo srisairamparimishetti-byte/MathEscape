@@ -1,4 +1,12 @@
 import { DifficultyConfig } from '../types/game';
+import { OFFICIAL_LEVEL_TOPICS } from './levelConfig';
+
+const SHARED_TOPICS_LIST = [
+  `Level 01: ${OFFICIAL_LEVEL_TOPICS[1].titleCase}`,
+  `Level 02: ${OFFICIAL_LEVEL_TOPICS[2].titleCase}`,
+  `Level 03: ${OFFICIAL_LEVEL_TOPICS[3].titleCase}`,
+  `Level 04: ${OFFICIAL_LEVEL_TOPICS[4].titleCase}`,
+];
 
 export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<string, DifficultyConfig> => {
   const isNavy = theme === 'navy';
@@ -8,8 +16,8 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       id: 'ROOKIE',
       name: 'ROOKIE FACILITY',
       subtitle: 'BEGINNER',
-      tagline: 'Descriptive Analysis & Central Tendency',
-      description: 'Learn the fundamentals. Solve your first statistical escape.',
+      tagline: 'Vectors, Matrices, Eigenvalues & SVD',
+      description: 'Learn the fundamentals. Solve your first Linear Algebra MathRift escape.',
       badgeColor: isNavy ? 'border-emerald-400 text-emerald-400 bg-emerald-950/40' : 'border-red-500/60 text-red-400 bg-red-950/50',
       glowColor: isNavy ? '#22C55E' : '#FF3333',
       difficultyNumber: '01',
@@ -20,19 +28,14 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       unlockedByDefault: true,
       requiredXP: 0,
       colorTheme: isNavy ? 'green' : 'red',
-      statisticalTopics: [
-        'Arithmetic Mean & Weighted Mean',
-        'Median & Interquartile Range (IQR)',
-        'Mode & Frequency Distributions',
-        'Basic Empirical Probability'
-      ]
+      statisticalTopics: SHARED_TOPICS_LIST
     },
     INTERMEDIATE: {
       id: 'INTERMEDIATE',
-      name: 'STATISTICAL OPERATIONS FACILITY',
+      name: 'MATHRIFT OPERATIONS FACILITY',
       subtitle: 'DEVELOPING ANALYST',
-      tagline: 'Industrial Statistical Operations & Analysis',
-      description: 'Analyze deeper statistical systems in an industrial operational facility.',
+      tagline: 'Industrial Matrix Operations & Analysis',
+      description: 'Analyze deeper linear algebra systems in an industrial operational facility.',
       badgeColor: isNavy ? 'border-blue-400 text-blue-400 bg-blue-950/40' : 'border-red-500/70 text-red-400 bg-red-950/60',
       glowColor: isNavy ? '#3B82F6' : '#FF1A1A',
       difficultyNumber: '02',
@@ -43,19 +46,14 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       unlockedByDefault: true,
       requiredXP: 0,
       colorTheme: isNavy ? 'blue' : 'red',
-      statisticalTopics: [
-        'Sample & Population Variance',
-        'Standard Deviation (σ & s)',
-        'Z-Score Standard Normal Transformations',
-        'Combinatorics & Permutations'
-      ]
+      statisticalTopics: SHARED_TOPICS_LIST
     },
     ADVANCED: {
       id: 'ADVANCED',
-      name: 'STATISTICAL INTELLIGENCE DIVISION',
+      name: 'MATHRIFT INTELLIGENCE DIVISION',
       subtitle: 'ADVANCED ANALYST',
-      tagline: 'Statistical Intelligence & Advanced Analysis',
-      description: 'Advanced statistical reasoning, analytical interpretation, and complex decision-making.',
+      tagline: 'Linear Algebra Intelligence & Spectral Analysis',
+      description: 'Advanced linear algebra reasoning, eigenvalue decomposition, and matrix analysis.',
       badgeColor: isNavy ? 'border-violet-400 text-violet-400 bg-violet-950/40' : 'border-red-600 text-red-300 bg-red-950/70',
       glowColor: isNavy ? '#8B5CF6' : '#DC2626',
       difficultyNumber: '03',
@@ -66,19 +64,14 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       unlockedByDefault: true,
       requiredXP: 0,
       colorTheme: isNavy ? 'violet' : 'red',
-      statisticalTopics: [
-        'Statistical Intelligence & Advanced Reasoning',
-        'Probability Matrix Analysis',
-        'Inference Core & Parameter Estimation',
-        'Integrated Statistical Analysis'
-      ]
+      statisticalTopics: SHARED_TOPICS_LIST
     },
     EXPERT: {
       id: 'EXPERT',
-      name: 'STATISTICAL OMEGA FACILITY',
+      name: 'MATHRIFT OMEGA FACILITY',
       subtitle: 'MASTER ANALYST',
-      tagline: 'The final statistical challenge.',
-      description: 'This is the final statistical facility. Every answer matters. Every code opens another layer. Reach the Omega Exit.',
+      tagline: 'The final Linear Algebra MathRift challenge.',
+      description: 'This is the final MathRift facility. Every answer matters. Every code opens another layer. Reach the Omega Exit.',
       badgeColor: isNavy ? 'border-red-500 text-red-400 bg-red-950/50' : 'border-red-500 text-red-400 bg-red-950/80',
       glowColor: isNavy ? '#DC2626' : '#EF4444',
       difficultyNumber: '04',
@@ -89,12 +82,7 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       unlockedByDefault: true,
       requiredXP: 0,
       colorTheme: 'red',
-      statisticalTopics: [
-        'Level 01: Omega Statistics — Advanced Statistical Reasoning',
-        'Level 02: Probability Singularity — Complex Probability Systems',
-        'Level 03: Inference Judgment — High-Level Statistical Inference',
-        'Level 04: Omega Override — Final Statistical Intelligence'
-      ]
+      statisticalTopics: SHARED_TOPICS_LIST
     }
   };
 };

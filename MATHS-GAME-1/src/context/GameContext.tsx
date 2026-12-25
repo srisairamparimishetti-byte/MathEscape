@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { GameState, GamePhase, DifficultyTier, SciFiSoundName, AppThemeMode } from '../types/game';
+import { GameState, GamePhase, DifficultyTier, SciFiSoundName, AppThemeMode, StatisticalPuzzle } from '../types/game';
 import { SAMPLE_ROOKIE_PUZZLE } from '../data/samplePuzzles';
 import { audioManager } from '../utils/audioManager';
+import { generateMissionQuestions } from '../utils/linearAlgebraGenerator';
 
 interface GameContextType {
   state: GameState;
@@ -14,6 +15,12 @@ interface GameContextType {
   setCurrentPuzzleIndex: (index: number) => void;
   addCodeFragment: (puzzleId: string, fragment: string, concept: string, order: number) => void;
   clearCodeFragments: () => void;
+  unlockWeapon: (levelNumber: number) => void;
+  recordAnswerAttempt: (isCorrect: boolean) => void;
+  getLevelQuestions: (levelNumber: number) => StatisticalPuzzle[];
+  getLevelSecretCode: (levelNumber: number) => { fragment1: string | null; fragment2: string | null; combinedCode: string | null };
+  hasPlayedCinematic: (eventKey: string) => boolean;
+  markCinematicPlayed: (eventKey: string) => void;
   setEngineCode: (levelNumber: number, engineCode: string, questionCode?: string, decodedCode?: string) => void;
   saveFinalEngineCodes: (combinedCode: string, finalDecodedCode: string) => void;
   nextLevel: () => void;
@@ -31,6 +38,7 @@ interface GameContextType {
 const STORAGE_SESSION_KEY = 'stat_escape_game_session';
 const STORAGE_PLAYER_KEY = 'stat_escape_player_name';
 const STORAGE_THEME_KEY = 'statistical_escape_theme';
+const SESSION_INTRO_PLAYED_KEY = 'mathrift_intro_played';
 
 const initialGameState: GameState = {
   phase: 'INTRO_VIDEO',
@@ -52,6 +60,13 @@ const initialGameState: GameState = {
   currentLockIndex: 0,
   currentPuzzle: SAMPLE_ROOKIE_PUZZLE,
   codeFragments: [],
+  levelQuestions: {},
+  unlockedWeapons: [],
+  missionStartTime: null,
+  missionAttemptId: 'initial',
+  playedCinematics: {},
+  correctAnswersCount: 0,
+  wrongAttemptsCount: 0,
   currentLockState: {
     codeLength: 4,
     currentInput: '',
@@ -81,6 +96,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedPlayerName = localStorage.getItem(STORAGE_PLAYER_KEY);
       const savedSessionRaw = localStorage.getItem(STORAGE_SESSION_KEY);
       const savedTheme = (localStorage.getItem(STORAGE_THEME_KEY) as AppThemeMode) || 'red';
+      const introPlayedThisSession = sessionStorage.getItem(SESSION_INTRO_PLAYED_KEY) === 'true';
 
       let base = { ...initialGameState, theme: savedTheme };
 
@@ -90,7 +106,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (savedSessionRaw) {
         const parsed = JSON.parse(savedSessionRaw);
-        const restoredPhase = (parsed.phase === 'SHOWCASE' || !parsed.phase) ? (savedPlayerName ? 'LOBBY' : 'LANDING') : parsed.phase;
+        let restoredPhase: GamePhase = (parsed.phase === 'SHOWCASE' || !parsed.phase)
+          ? (savedPlayerName ? 'LOBBY' : 'LANDING')
+          : parsed.phase;
+
+        if (!introPlayedThisSession && (restoredPhase === 'LANDING' || restoredPhase === 'INTRO_VIDEO')) {
+          restoredPhase = 'INTRO_VIDEO';
+        } else if (introPlayedThisSession && restoredPhase === 'INTRO_VIDEO') {
+          restoredPhase = 'LANDING';
+        }
+
         return {
           ...base,
           theme: parsed.theme || savedTheme,
@@ -169,6 +194,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const startMission = (difficulty: DifficultyTier) => {
+    const generated = generateMissionQuestions(difficulty);
+    const attemptId = `attempt-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
     setState((prev) => ({
       ...prev,
       selectedDifficulty: difficulty,
@@ -176,6 +203,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       currentPuzzleIndex: 0,
       currentLockIndex: 1,
       codeFragments: [],
+      levelQuestions: generated,
+      unlockedWeapons: [],
+      missionStartTime: Date.now(),
+      missionAttemptId: attemptId,
+      playedCinematics: {},
+      correctAnswersCount: 0,
+      wrongAttemptsCount: 0,
       missionStatus: 'active',
       phase: 'MISSION_INTRO',
       player: { ...prev.player, currentDifficulty: difficulty },
@@ -183,13 +217,80 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const startLevel = (levelNumber: number) => {
+    setState((prev) => {
+      const hasQuestions = prev.levelQuestions[levelNumber] && prev.levelQuestions[levelNumber].length === 3;
+      const nextQuestions = hasQuestions
+        ? prev.levelQuestions
+        : generateMissionQuestions(prev.selectedDifficulty || 'ROOKIE');
+      return {
+        ...prev,
+        levelQuestions: nextQuestions,
+        missionStartTime: prev.missionStartTime || Date.now(),
+        currentLevelIndex: levelNumber,
+        currentPuzzleIndex: 0,
+        currentLockIndex: levelNumber === 4 ? 4 : levelNumber,
+        phase: 'PUZZLE',
+      };
+    });
+  };
+
+  const unlockWeapon = (levelNumber: number) => {
+    setState((prev) => {
+      if (prev.unlockedWeapons.includes(levelNumber)) return prev;
+      return {
+        ...prev,
+        unlockedWeapons: [...prev.unlockedWeapons, levelNumber],
+      };
+    });
+  };
+
+  const recordAnswerAttempt = (isCorrect: boolean) => {
     setState((prev) => ({
       ...prev,
-      currentLevelIndex: levelNumber,
-      currentPuzzleIndex: 0,
-      currentLockIndex: levelNumber === 4 ? 4 : levelNumber,
-      phase: 'PUZZLE',
+      correctAnswersCount: isCorrect ? prev.correctAnswersCount + 1 : prev.correctAnswersCount,
+      wrongAttemptsCount: !isCorrect ? prev.wrongAttemptsCount + 1 : prev.wrongAttemptsCount,
     }));
+  };
+
+  const getLevelQuestions = (levelNumber: number): StatisticalPuzzle[] => {
+    if (state.levelQuestions[levelNumber] && state.levelQuestions[levelNumber].length > 0) {
+      return state.levelQuestions[levelNumber];
+    }
+    return [];
+  };
+
+  const hasPlayedCinematic = (eventKey: string): boolean => {
+    const fullKey = `${state.missionAttemptId}:${eventKey}`;
+    return Boolean(state.playedCinematics[fullKey]);
+  };
+
+  const markCinematicPlayed = (eventKey: string) => {
+    setState((prev) => {
+      const fullKey = `${prev.missionAttemptId}:${eventKey}`;
+      if (prev.playedCinematics[fullKey]) return prev;
+      return {
+        ...prev,
+        playedCinematics: {
+          ...prev.playedCinematics,
+          [fullKey]: true,
+        },
+      };
+    });
+  };
+
+  const getLevelSecretCode = (levelNumber: number) => {
+    const levelQs = state.levelQuestions[levelNumber] || [];
+    const p1Id = levelQs[0]?.id;
+    const p2Id = levelQs[1]?.id;
+
+    const f1 = state.codeFragments.find((cf) => (p1Id && cf.puzzleId === p1Id) || cf.puzzleId.startsWith(`la-l${levelNumber}-p1`))?.fragment || null;
+    const f2 = state.codeFragments.find((cf) => (p2Id && cf.puzzleId === p2Id) || cf.puzzleId.startsWith(`la-l${levelNumber}-p2`))?.fragment || null;
+
+    return {
+      fragment1: f1,
+      fragment2: f2,
+      combinedCode: f1 && f2 ? `${f1}${f2}` : null,
+    };
   };
 
   const setCurrentPuzzleIndex = (index: number) => {
@@ -353,6 +454,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCurrentPuzzleIndex,
         addCodeFragment,
         clearCodeFragments,
+        unlockWeapon,
+        recordAnswerAttempt,
+        getLevelQuestions,
+        getLevelSecretCode,
+        hasPlayedCinematic,
+        markCinematicPlayed,
         setEngineCode,
         saveFinalEngineCodes,
         nextLevel,

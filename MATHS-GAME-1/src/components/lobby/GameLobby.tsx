@@ -102,7 +102,7 @@ export const GameLobby: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-ping" />
               <span className="font-tech text-xs font-bold tracking-widest text-red-400 uppercase">
-                STATISTICAL ESCAPE FACILITY
+                MATHRIFT FACILITY
               </span>
             </div>
             <h1 className="font-tech text-xl sm:text-2xl font-black text-slate-100 tracking-wider uppercase mt-0.5">
@@ -197,7 +197,7 @@ export const GameLobby: React.FC = () => {
               WELCOME, {state.player.name.toUpperCase()}
             </h2>
             <p className="font-mono text-xs sm:text-sm text-red-300/90 tracking-widest uppercase font-semibold">
-              SELECT YOUR STATISTICAL ESCAPE MISSION PROTOCOL
+              SELECT YOUR MATHRIFT ESCAPE MISSION PROTOCOL
             </p>
           </motion.div>
 

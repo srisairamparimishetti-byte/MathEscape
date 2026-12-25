@@ -5,6 +5,7 @@ import { ChevronRight, ShieldAlert, Cpu, Play } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { FloatingHoloObjects } from './FloatingHoloObjects';
 import { audioManager } from '../../utils/audioManager';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 import { enableFullscreen } from '../../utils/fullscreenHelper';
 
@@ -63,10 +64,10 @@ export const LandingPage: React.FC = () => {
   };
 
   const missionLines = [
-    'Learn Statistics.',
-    'Solve Puzzles.',
-    'Crack the Locks.',
-    'Escape the Facility.',
+    OFFICIAL_LEVEL_TOPICS[1].titleCase,
+    OFFICIAL_LEVEL_TOPICS[2].titleCase,
+    OFFICIAL_LEVEL_TOPICS[3].titleCase,
+    OFFICIAL_LEVEL_TOPICS[4].titleCase,
   ];
 
   return (
@@ -85,7 +86,7 @@ export const LandingPage: React.FC = () => {
         >
           <span className="w-2 h-2 rounded-full bg-red-400 animate-ping" />
           <span className="font-tech font-bold tracking-widest text-slate-200">
-            STATISTICAL FACILITY // SYSTEM ONLINE
+            MATHRIFT // SYSTEM ONLINE
           </span>
         </motion.div>
 
@@ -126,20 +127,14 @@ export const LandingPage: React.FC = () => {
 
           {/* MAIN GAME TITLE */}
           <div className="relative group">
-            {/* STATISTICAL (Slightly Smaller Line) */}
-            <motion.h2
-              variants={itemVariants}
-              className="font-tech text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[0.2em] uppercase text-red-400 drop-shadow-[0_0_20px_rgba(255,26,26,0.7)]"
-            >
-              STATISTICAL
-            </motion.h2>
-
-            {/* ESCAPE ROOM (Dominant Line) */}
             <motion.h1
               variants={titleDominantVariants}
-              className="font-tech text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-slate-100 to-red-400 drop-shadow-[0_0_40px_rgba(255,26,26,0.75)] mt-1 relative overflow-hidden"
+              className="font-tech text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-red-200 to-rose-400 drop-shadow-[0_0_40px_rgba(255,26,26,0.75)] relative overflow-hidden"
             >
-              ESCAPE ROOM
+              LINEAR ALGEBRA{' '}
+              <span className="text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]">
+                MATHRIFT
+              </span>
 
               {/* Animated Light Sweep Effect across Title */}
               <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-red-300/30 to-transparent -translate-x-full animate-[scanline_6s_linear_infinite] pointer-events-none" />
@@ -149,15 +144,9 @@ export const LandingPage: React.FC = () => {
           {/* OFFICIAL TAGLINE */}
           <motion.div
             variants={itemVariants}
-            className="flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base font-mono tracking-[0.3em] uppercase text-red-200 font-bold drop-shadow-[0_0_12px_rgba(255,26,26,0.5)]"
+            className="flex items-center justify-center text-xs sm:text-sm md:text-base font-mono tracking-[0.3em] uppercase text-red-200 font-bold drop-shadow-[0_0_12px_rgba(255,26,26,0.5)]"
           >
-            <span>THINK</span>
-            <span className="text-red-600">•</span>
-            <span>CALCULATE</span>
-            <span className="text-red-600">•</span>
-            <span>UNLOCK</span>
-            <span className="text-red-600">•</span>
-            <span>ESCAPE</span>
+            <span>THINK. SOLVE. SURVIVE.</span>
           </motion.div>
 
           {/* MISSION DESCRIPTION (4 Compact Staggered Lines) */}
@@ -185,7 +174,7 @@ export const LandingPage: React.FC = () => {
               onClick={handleStartMission}
               onKeyDown={handleKeyDown}
               tabIndex={0}
-              aria-label="Start Statistical Escape Mission"
+              aria-label="Start Linear Algebra MathRift Mission"
               className="
                 relative group overflow-hidden px-8 sm:px-10 py-4 sm:py-5 rounded-xl font-tech text-lg sm:text-xl font-black tracking-[0.2em] uppercase
                 bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 border-2 border-red-500 text-red-100
@@ -219,7 +208,7 @@ export const LandingPage: React.FC = () => {
 
         {/* Bottom Center */}
         <div className="text-red-400/80 font-semibold tracking-widest uppercase">
-          "STATISTICAL ESCAPE PROTOCOL"
+          MATHRIFT // ESCAPE PROTOCOL
         </div>
 
         {/* Bottom Right */}

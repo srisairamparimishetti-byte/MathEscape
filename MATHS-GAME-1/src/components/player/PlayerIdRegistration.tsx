@@ -272,7 +272,7 @@ export const PlayerIdRegistration: React.FC = () => {
         {/* 3. ATMOSPHERIC BOTTOM HUD */}
         <footer className="w-full flex items-center justify-between font-mono text-[11px] text-slate-400 border-t border-red-500/10 pt-3">
           <div>PROTOCOL // PLAYER REGISTRATION</div>
-          <div className="text-red-400/80 font-bold uppercase">"STATISTICAL ESCAPE PROTOCOL"</div>
+          <div className="text-red-400/80 font-bold uppercase">"THINK. SOLVE. SURVIVE."</div>
           <div>CONNECTION // STABLE</div>
         </footer>
       </div>

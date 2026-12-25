@@ -5,6 +5,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { FuturisticButton } from '../ui/FuturisticButton';
 import { StatusBadge } from '../ui/StatusBadge';
 import { CodeFragmentRecord } from '../../types/game';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface Level03Lock03TeaserProps {
   level3Fragments?: CodeFragmentRecord[];
@@ -30,7 +31,7 @@ export const Level03Lock03Teaser: React.FC<Level03Lock03TeaserProps> = ({ onProc
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(153,27,27,0.35)_0%,rgba(5,0,0,0.98)_85%)] pointer-events-none" />
 
       <GlassPanel
-        title="HYPOTHESIS ENGINE CLEARED // LEVEL 03 COMPLETE"
+        title={`${OFFICIAL_LEVEL_TOPICS[3].name} CLEARED // ${OFFICIAL_LEVEL_TOPICS[3].levelLabel} COMPLETE`}
         subtitle="COMBINED OVERRIDE CODE GENERATED FOR LOCK 03"
         badge={<StatusBadge status="LEVEL 03 COMPLETE" variant="red" />}
         glowColor="red"

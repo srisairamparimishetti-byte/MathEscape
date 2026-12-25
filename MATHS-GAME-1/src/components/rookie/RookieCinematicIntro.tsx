@@ -35,7 +35,7 @@ export const RookieCinematicIntro: React.FC = () => {
   const bootLogs = [
     'ROOKIE PROTOCOL',
     'INITIALIZING...',
-    'STATISTICAL TRAINING FACILITY',
+    'MATHRIFT TRAINING FACILITY',
     'ACCESS GRANTED'
   ];
 
@@ -237,7 +237,7 @@ export const RookieCinematicIntro: React.FC = () => {
 
               <div className="space-y-2 text-red-100 text-xs sm:text-sm">
                 <p>You are trapped inside the facility.</p>
-                <p>To escape, you must solve statistical puzzles.</p>
+                <p>To escape, you must solve linear algebra puzzles.</p>
                 <p>Your answers will become access codes.</p>
                 <p>Every level contains multiple security challenges.</p>
                 <p>Some codes will be combined.</p>
@@ -277,7 +277,7 @@ export const RookieCinematicIntro: React.FC = () => {
               </div>
 
               <div className="space-y-2 text-red-100 text-xs sm:text-sm">
-                <p>Solve every statistical challenge.</p>
+                <p>Solve every linear algebra challenge.</p>
                 <p>Each correct answer generates a code.</p>
                 <p>Remember your codes. Combine them when instructed.</p>
                 <p>You have limited attempts at security locks.</p>
@@ -315,7 +315,7 @@ export const RookieCinematicIntro: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-xl bg-black/80 border border-red-900/40 text-xs font-mono text-red-200 space-y-2 text-left">
-              <span className="text-red-400 font-bold font-tech block uppercase">STATISTICAL CHALLENGE READY:</span>
+              <span className="text-red-400 font-bold font-tech block uppercase">LINEAR ALGEBRA CHALLENGE READY:</span>
               <p>
                 Telemetry sensor pressure readings captured. Compute arithmetic mean and median values to decrypt the magnetic door keycode.
               </p>
@@ -333,7 +333,7 @@ export const RookieCinematicIntro: React.FC = () => {
       {/* 3. ATMOSPHERIC BOTTOM HUD */}
       <footer className="w-full flex items-center justify-between font-mono text-[11px] text-red-400/60 border-t border-red-900/30 p-4 backdrop-blur-xs">
         <div>FACILITY // SECTOR ALPHA</div>
-        <div className="text-red-500 font-bold uppercase">"STATISTICAL ESCAPE PROTOCOL"</div>
+        <div className="text-red-500 font-bold uppercase">"MATHRIFT ESCAPE PROTOCOL"</div>
         <div>CONTAINMENT // ACTIVE</div>
       </footer>
     </RookieRoomEnvironment>

@@ -1,148 +1,227 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Volume2, VolumeX, FastForward, Sparkles } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Cpu, Play, AlertTriangle } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { audioManager } from '../../utils/audioManager';
 import { pausePreloader, resumePreloader } from '../../utils/videoPreloader';
+import { CinematicControlOverlay } from '../ui/CinematicControlOverlay';
 
-export const IntroVideoScreen: React.FC = () => {
-  const { setPhase } = useGame();
+const SESSION_INTRO_PLAYED_KEY = 'mathrift_intro_played';
+const LOGO_DURATION_MS = 2200;
+const FADE_OUT_MS = 600;
+
+type IntroStage = 'LOGO' | 'VIDEO';
+
+interface CinematicVideoPlayerProps {
+  onComplete: () => void;
+}
+
+const CinematicVideoPlayer: React.FC<CinematicVideoPlayerProps> = ({ onComplete }) => {
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [isEnding, setIsEnding] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    pausePreloader();
-    // Attempt auto-play with audio; fallback to muted if browser blocks
+    audioManager.setCinematicActive(true);
     const video = videoRef.current;
-    if (video) {
-      video.play().catch(() => {
-        video.muted = true;
-        setIsMuted(true);
-        video.play().catch(() => {});
-      });
+    if (!video) return;
+
+    video.muted = false;
+    if (video.paused) {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          setAutoplayBlocked(true);
+        });
+      }
     }
 
     return () => {
+      if (video && !video.paused) {
+        video.pause();
+      }
+    };
+  }, []);
+
+  const handleStartExperience = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    setAutoplayBlocked(false);
+    video.muted = false;
+    audioManager.setCinematicActive(true);
+    video.play().catch(() => {
+      setVideoError(true);
+    });
+  };
+
+  const handleVideoError = () => {
+    setAutoplayBlocked(false);
+    setVideoError(true);
+  };
+
+  return (
+    <motion.div
+      key="video-stage"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.6, ease: 'easeInOut' }}
+      className="relative w-full h-full bg-black flex items-center justify-center"
+    >
+      <video
+        ref={videoRef}
+        src="/mathrift-intro.mp4"
+        playsInline
+        muted={isMuted}
+        preload="auto"
+        onEnded={onComplete}
+        onError={handleVideoError}
+        disablePictureInPicture
+        disableRemotePlayback
+        controlsList="nodownload nofootbar noremoteplayback"
+        className="w-full h-full object-contain pointer-events-none"
+      />
+
+      {/* Fallback if browser blocks autoplay with sound */}
+      {autoplayBlocked && !videoError && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm px-6 text-center">
+          <button
+            onClick={handleStartExperience}
+            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-tech font-bold text-sm sm:text-base tracking-widest uppercase border border-red-400 shadow-[0_0_30px_rgba(255,26,26,0.7)] flex items-center gap-2.5 cursor-pointer transition-all hover:scale-105 active:scale-95"
+          >
+            <Play className="w-5 h-5 fill-white" />
+            <span>Start Experience</span>
+          </button>
+        </div>
+      )}
+
+      {/* Fallback if video fails to load */}
+      {videoError && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 px-6 text-center gap-4">
+          <AlertTriangle className="w-10 h-10 text-red-400" />
+          <p className="font-mono text-sm text-slate-300">
+            Unable to load intro video.
+          </p>
+          <button
+            onClick={onComplete}
+            className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-tech font-bold text-xs sm:text-sm tracking-widest uppercase border border-red-400 cursor-pointer transition-all"
+          >
+            Continue to Main Menu
+          </button>
+        </div>
+      )}
+
+      {/* Bottom-right corner overlay covering watermark across all videos */}
+      {!videoError && (
+        <CinematicControlOverlay
+          isMuted={isMuted}
+          onToggleMute={() => {
+            const nextMuted = !isMuted;
+            setIsMuted(nextMuted);
+            if (videoRef.current) {
+              videoRef.current.muted = nextMuted;
+            }
+          }}
+          onSkip={onComplete}
+        />
+      )}
+    </motion.div>
+  );
+};
+
+export const IntroVideoScreen: React.FC = () => {
+  const { setPhase } = useGame();
+  const [stage, setStage] = useState<IntroStage>('LOGO');
+  const [isEnding, setIsEnding] = useState(false);
+  const isEndingRef = useRef(false);
+
+  const completeIntro = useCallback(() => {
+    if (isEndingRef.current) return;
+    isEndingRef.current = true;
+    setIsEnding(true);
+
+    try {
+      sessionStorage.setItem(SESSION_INTRO_PLAYED_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+
+    audioManager.setCinematicActive(false);
+
+    setTimeout(() => {
+      setPhase('LANDING');
+    }, FADE_OUT_MS);
+  }, [setPhase]);
+
+  // Pause background video preloader while opening sequence is active
+  useEffect(() => {
+    pausePreloader();
+    return () => {
+      audioManager.setCinematicActive(false);
       resumePreloader();
     };
   }, []);
 
-  const handleTimeUpdate = () => {
-    if (videoRef.current) {
-      const current = videoRef.current.currentTime;
-      const total = videoRef.current.duration || 1;
-      setProgress((current / total) * 100);
-    }
-  };
+  // Step 1: Project logo animation with sound -> Step 2: MATHRIFT cinematic intro
+  useEffect(() => {
+    if (stage !== 'LOGO') return;
 
-  const handleFinishIntro = () => {
-    if (isEnding) return;
-    setIsEnding(true);
+    audioManager.setCinematicActive(false);
     audioManager.playSound('facility_scan');
-    setTimeout(() => {
-      setPhase('LANDING');
-    }, 600);
-  };
 
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
+    const timer = setTimeout(() => {
+      setStage('VIDEO');
+    }, LOGO_DURATION_MS);
+
+    return () => clearTimeout(timer);
+  }, [stage]);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: isEnding ? 0 : 1 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.6, ease: 'easeInOut' }}
       className="fixed inset-0 z-50 w-full h-full bg-black flex items-center justify-center overflow-hidden select-none"
     >
-      {/* 1. Ultra-Clear 1080P Master Video Player */}
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        preload="auto"
-        muted={isMuted}
-        onTimeUpdate={handleTimeUpdate}
-        onEnded={handleFinishIntro}
-        disablePictureInPicture
-        disableRemotePlayback
-        controlsList="nodownload nofootbar noremoteplayback"
-        className="w-full h-full object-cover pointer-events-none"
-      >
-        <source src="/INTRO-VIDEO.mp4" type="video/mp4" />
-      </video>
+      <AnimatePresence mode="wait">
+        {stage === 'LOGO' && (
+          <motion.div
+            key="logo-stage"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.55, ease: 'easeInOut' }}
+            className="flex flex-col items-center justify-center px-6 text-center"
+          >
+            <div className="mb-4 w-20 h-20 rounded-full border-2 border-red-500/60 flex items-center justify-center bg-red-950/50 shadow-[0_0_35px_rgba(255,26,26,0.55)] animate-pulse">
+              <Cpu className="w-10 h-10 text-red-300 animate-spin" style={{ animationDuration: '6s' }} />
+            </div>
+            <div className="flex flex-col items-center justify-center text-center select-none py-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-500/30 text-red-400 text-xs font-mono tracking-widest uppercase mb-3 shadow-[0_0_10px_rgba(255,26,26,0.2)]">
+                <span className="w-2 h-2 rounded-full bg-red-400 animate-ping" />
+                SECURE RESEARCH FACILITY // SECTOR 01
+              </div>
+              <h1 className="font-tech font-black tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-red-200 to-rose-400 drop-shadow-[0_0_25px_rgba(255,26,26,0.4)] text-4xl md:text-6xl lg:text-7xl">
+                LINEAR ALGEBRA{' '}
+                <span className="text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]">
+                  MATHRIFT
+                </span>
+              </h1>
+              <div className="mt-3 flex items-center justify-center gap-2 md:gap-4 text-xs md:text-sm font-mono tracking-[0.3em] uppercase text-red-300/90 font-semibold">
+                <span>THINK.</span>
+                <span>SOLVE.</span>
+                <span>SURVIVE.</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
-      {/* Subtle Vignette Overlay for Sci-Fi Atmosphere */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-black/20 to-black/80 pointer-events-none z-10" />
-
-      {/* 2. Top Bar: Facility Telemetry & Audio Toggle */}
-      <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-auto">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/80 border border-red-500/40 text-red-300 font-tech text-xs tracking-wider uppercase backdrop-blur-md shadow-[0_0_15px_rgba(255,26,26,0.3)]">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-          <span>STATISTICAL ESCAPE // SYSTEM PROLOGUE</span>
-        </div>
-
-        <button
-          onClick={toggleMute}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-black/80 hover:bg-red-950/80 border border-red-500/40 hover:border-red-400 text-red-300 font-mono text-xs backdrop-blur-md transition-all cursor-pointer shadow-[0_0_15px_rgba(255,26,26,0.2)]"
-        >
-          {isMuted ? (
-            <>
-              <VolumeX className="w-4 h-4 text-red-400 animate-pulse" />
-              <span className="font-bold text-rose-300">AUDIO: MUTED (CLICK TO UNMUTE)</span>
-            </>
-          ) : (
-            <>
-              <Volume2 className="w-4 h-4 text-red-400" />
-              <span className="font-bold text-red-300">AUDIO: ACTIVE</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* 3. Bottom Right Corner: GEMINI LOGO OVERLAY CONTROL PANEL */}
-      <div className="absolute bottom-0 right-0 z-[100000] pt-12 sm:pt-14 pb-4 sm:pb-5 px-4 sm:px-5 rounded-tl-2xl bg-black border-t-2 border-l-2 border-red-500 shadow-[0_0_60px_rgba(0,0,0,0.95)] pointer-events-auto min-w-[270px] sm:min-w-[310px] flex flex-col items-center justify-center gap-2 select-none">
-        <div className="flex items-center gap-1.5 text-[10px] font-tech font-bold text-red-400 tracking-widest uppercase">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-          <span>FACILITY ACCESS READY</span>
-        </div>
-
-        {/* ENTER FACILITY BUTTON */}
-        <button
-          onClick={handleFinishIntro}
-          className="group w-full py-3 px-5 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-tech font-black text-xs sm:text-sm uppercase tracking-widest shadow-[0_0_25px_rgba(255,26,26,0.8)] border border-red-400 flex items-center justify-center gap-2.5 cursor-pointer transition-all hover:scale-[1.02] active:scale-95"
-        >
-          <span>ENTER FACILITY</span>
-          <FastForward className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-        </button>
-
-        <span className="font-mono text-[9px] text-slate-300 uppercase tracking-widest font-semibold">
-          CLICK TO START MISSION
-        </span>
-      </div>
-
-      {/* 4. Bottom Left Corner: HD Video Status Badge */}
-      <div className="absolute bottom-6 left-6 z-30 pointer-events-auto flex items-center gap-2">
-        <div className="px-3.5 py-2 rounded-xl bg-black/85 border border-red-500/40 text-red-300 font-mono text-xs backdrop-blur-md shadow-[0_0_15px_rgba(255,26,26,0.2)] flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-red-400 animate-pulse" />
-          <span>CRYSTAL HD 1080P // ESCAPE STREAM</span>
-        </div>
-      </div>
-
-      {/* 5. Bottom Center: Video Timeline Progress Bar */}
-      <div className="absolute bottom-2 left-6 right-6 z-30 pointer-events-none">
-        <div className="w-full h-1 bg-red-950/60 rounded-full overflow-hidden border border-red-900/30">
-          <div
-            className="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-150 ease-linear shadow-[0_0_10px_rgba(255,26,26,0.8)]"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
+        {stage === 'VIDEO' && (
+          <CinematicVideoPlayer key="cinematic-player" onComplete={completeIntro} />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

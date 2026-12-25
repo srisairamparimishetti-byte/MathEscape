@@ -54,8 +54,8 @@ const GameContent: React.FC = () => {
          state.phase !== 'MISSION_COMPLETE' && <GameLobby />}
       </main>
 
-      {/* Developer-Only Debug HUD Panel */}
-      <DevDebugPanel />
+      {/* Developer-Only Debug HUD Panel (Hidden during opening cinematic) */}
+      {state.phase !== 'INTRO_VIDEO' && <DevDebugPanel />}
     </div>
   );
 };

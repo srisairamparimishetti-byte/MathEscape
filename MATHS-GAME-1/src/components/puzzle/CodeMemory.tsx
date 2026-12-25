@@ -36,12 +36,12 @@ export const CodeMemory: React.FC<CodeMemoryProps> = ({
 
       {/* Header Tag */}
       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-500/40 text-rose-300 text-xs font-mono tracking-widest uppercase">
-        <Sparkles className="w-4 h-4 text-rose-400 animate-bounce" /> ✓ VERIFIED // CODE FRAGMENT GENERATED
+        <Sparkles className="w-4 h-4 text-rose-400 animate-bounce" /> ✓ CODE FRAGMENT ACQUIRED
       </div>
 
       <div className="space-y-1.5">
         <h2 className="font-tech text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-white to-red-300 uppercase tracking-widest">
-          CODE 0{puzzleOrder} ACQUIRED
+          CODE FRAGMENT 0{puzzleOrder} ACQUIRED
         </h2>
         <div className="py-1 px-3 rounded-lg bg-red-950/80 border border-red-500/50 inline-block">
           <p className="font-mono text-xs sm:text-sm text-amber-300 font-bold tracking-widest uppercase flex items-center justify-center gap-1.5 animate-pulse">

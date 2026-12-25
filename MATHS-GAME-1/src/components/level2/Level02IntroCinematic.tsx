@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dices, Layers, ShieldCheck, Zap } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { FuturisticButton } from '../ui/FuturisticButton';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface Level02IntroCinematicProps {
   onComplete: () => void;
@@ -75,10 +76,10 @@ export const Level02IntroCinematic: React.FC<Level02IntroCinematicProps> = ({ on
         {step === 'TITLE' && (
           <div className="space-y-4 animate-[fadeIn_0.5s_ease-out]">
             <span className="text-red-400 font-tech font-bold text-xs tracking-[0.3em] uppercase block">
-              ZONE 02 ACCESS CONFIRMED
+              {OFFICIAL_LEVEL_TOPICS[2].levelLabel}
             </span>
             <h1 className="font-tech text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-300 via-white to-rose-300 uppercase tracking-widest">
-              PROBABILITY CHAMBER
+              {OFFICIAL_LEVEL_TOPICS[2].name}
             </h1>
             <p className="text-xs text-slate-400 italic font-sans">"WHEN CHANCE BECOMES THE KEY."</p>
           </div>
