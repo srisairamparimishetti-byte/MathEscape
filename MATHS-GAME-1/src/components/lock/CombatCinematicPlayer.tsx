@@ -3,6 +3,7 @@ import { Volume2 } from 'lucide-react';
 import { enableFullscreen } from '../../utils/fullscreenHelper';
 import { pausePreloader, resumePreloader } from '../../utils/videoPreloader';
 import { audioManager } from '../../utils/audioManager';
+import { CinematicAudioBoost } from '../../utils/cinematicAudioBoost';
 import { useGame } from '../../context/GameContext';
 import { CinematicControlOverlay } from '../ui/CinematicControlOverlay';
 
@@ -10,12 +11,14 @@ interface CombatCinematicPlayerProps {
   playlist: string[];
   eventKey?: string;
   label?: string;
+  audioBoostDbBySource?: Readonly<Record<string, number>>;
   onComplete: () => void;
 }
 
 /**
  * Unified fullscreen combat cinematic player.
- * Plays one or more videos consecutively once with original audio, quality, duration, and aspect ratio.
+ * Plays one or more videos consecutively once, preserving the video and its timing.
+ * Original audio is used, with opt-in loudness correction for quiet exports.
  * Prevents duplicate listeners, looping, remount restarts, and duplicate completion callbacks.
  */
 export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
@@ -23,9 +26,11 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
   eventKey,
   label = 'PLAY COMBAT CINEMATIC',
   onComplete,
+  audioBoostDbBySource,
 }) => {
   const { hasPlayedCinematic, markCinematicPlayed } = useGame();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioBoostRef = useRef<CinematicAudioBoost | null>(null);
   const hasCompletedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -35,6 +40,7 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
 
   onCompleteRef.current = onComplete;
   const currentSrc = playlist[currentIndex];
+  const audioBoostDb = audioBoostDbBySource?.[currentSrc];
 
   const finishAll = useCallback(() => {
     if (hasCompletedRef.current) return;
@@ -43,6 +49,7 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
     const video = videoRef.current;
     if (video) {
       video.pause();
+      audioBoostRef.current?.disconnect(video);
     }
 
     if (eventKey) {
@@ -62,16 +69,34 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
     try {
       video.muted = isMutedRef.current;
       video.volume = 1;
-      await video.play();
-      if (!isCancelled?.()) {
-        setNeedsUserGesture(false);
+
+      // Only the calibrated clips opt in. Resume the audio context in the
+      // same user gesture as play(), without waiting before calling play().
+      let context: AudioContext | null = null;
+      if (audioBoostDb !== undefined) {
+        if (!audioBoostRef.current) audioBoostRef.current = new CinematicAudioBoost();
+        context = audioBoostRef.current.prepare(video, audioBoostDb, isMutedRef.current);
       }
+      const resume = context && context.state !== 'running'
+        ? context.resume().catch(() => {})
+        : Promise.resolve();
+      await video.play();
+      if (context && !isMutedRef.current) {
+        await Promise.race([resume, new Promise<void>((resolve) => setTimeout(resolve, 250))]);
+      }
+      if (isCancelled?.() || videoRef.current !== video || hasCompletedRef.current) return;
+      if (context && !isMutedRef.current && context.state !== 'running') {
+        video.pause();
+        setNeedsUserGesture(true);
+        return;
+      }
+      setNeedsUserGesture(false);
     } catch (err) {
-      if (isCancelled?.()) return;
+      if (isCancelled?.() || videoRef.current !== video || hasCompletedRef.current) return;
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setNeedsUserGesture(true);
     }
-  }, []);
+  }, [audioBoostDb]);
 
   useEffect(() => {
     if (eventKey && hasPlayedCinematic(eventKey)) {
@@ -110,11 +135,13 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
       cancelled = true;
       video.removeEventListener('ended', handleEnded);
       video.pause();
+      audioBoostRef.current?.disconnect(video);
     };
   }, [currentSrc, currentIndex, playlist.length, eventKey, hasPlayedCinematic, finishAll, attemptPlay]);
 
   useEffect(() => {
     return () => {
+      audioBoostRef.current?.disposeLater();
       audioManager.setCinematicActive(false);
       resumePreloader();
     };
@@ -127,6 +154,8 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
     if (videoRef.current) {
       videoRef.current.muted = nextMuted;
     }
+    audioBoostRef.current?.setMuted(nextMuted);
+    if (!nextMuted && audioBoostDb !== undefined) void attemptPlay();
   };
 
   return (
@@ -139,7 +168,7 @@ export const CombatCinematicPlayer: React.FC<CombatCinematicPlayerProps> = ({
         ref={videoRef}
         src={currentSrc}
         playsInline
-        autoPlay
+        autoPlay={audioBoostDb === undefined}
         loop={false}
         muted={isMuted}
         preload="auto"
