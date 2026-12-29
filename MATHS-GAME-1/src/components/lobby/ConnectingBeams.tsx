@@ -11,12 +11,12 @@ export const ConnectingBeams: React.FC<ConnectingBeamsProps> = ({
     <svg className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0">
       <defs>
         <linearGradient id="beam-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF1A1A" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#8B0000" stopOpacity="0.2" />
+          <stop offset="0%" stopColor="var(--rift-beam-start)" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="var(--rift-beam-end)" stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id="beam-active" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF3333" stopOpacity="1" />
-          <stop offset="100%" stopColor="#C00000" stopOpacity="0.85" />
+          <stop offset="0%" stopColor="var(--rift-beam-active-start)" stopOpacity="1" />
+          <stop offset="100%" stopColor="var(--rift-beam-active-end)" stopOpacity="0.85" />
         </linearGradient>
       </defs>
 

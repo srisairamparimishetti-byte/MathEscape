@@ -42,12 +42,12 @@ export const FuturisticButton: React.FC<FuturisticButtonProps> = ({
   };
 
   const variantClasses = {
-    cyan: `bg-red-950/40 border-red-500 text-red-200 hover:bg-red-600/35 hover:text-white ${glow ? 'hover:shadow-[0_0_22px_rgba(255,26,26,0.7)]' : ''}`,
-    primary: `bg-red-600 border-red-500 text-white hover:bg-red-700 shadow-[0_0_25px_rgba(255,26,26,0.7)]`,
-    violet: `bg-red-900/30 border-red-600 text-red-300 hover:bg-red-800/50 hover:text-white ${glow ? 'hover:shadow-[0_0_22px_rgba(192,0,0,0.7)]' : ''}`,
-    danger: `bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/40 hover:text-white ${glow ? 'hover:shadow-[0_0_25px_rgba(255,51,51,0.8)]' : ''}`,
-    success: `bg-red-950/40 border-red-500 text-rose-300 hover:bg-red-600/30 hover:text-white ${glow ? 'hover:shadow-[0_0_20px_rgba(255,26,26,0.6)]' : ''}`,
-    outline: `bg-black/60 border-red-800/60 text-red-200/90 hover:border-red-500 hover:text-white ${glow ? 'hover:shadow-[0_0_18px_rgba(255,26,26,0.4)]' : ''}`,
+    cyan: `bg-rift-950/40 border-rift-500 text-rift-200 hover:bg-rift-600/35 hover:text-white ${glow ? 'hover:shadow-[0_0_22px_rgb(var(--rift-glow)/0.7)]' : ''}`,
+    primary: `bg-rift-600 border-rift-500 text-white hover:bg-rift-700 shadow-[0_0_25px_rgb(var(--rift-glow)/0.7)]`,
+    violet: `bg-rift-900/30 border-rift-600 text-rift-300 hover:bg-rift-800/50 hover:text-white ${glow ? 'hover:shadow-[0_0_22px_rgb(var(--rift-glow)/0.7)]' : ''}`,
+    danger: `bg-rift-600/20 border-rift-500 text-rift-400 hover:bg-rift-600/40 hover:text-white ${glow ? 'hover:shadow-[0_0_25px_rgb(var(--rift-glow)/0.8)]' : ''}`,
+    success: `bg-rift-950/40 border-rift-500 text-rift-300 hover:bg-rift-600/30 hover:text-white ${glow ? 'hover:shadow-[0_0_20px_rgb(var(--rift-glow)/0.6)]' : ''}`,
+    outline: `bg-black/60 border-rift-800/60 text-rift-200/90 hover:border-rift-500 hover:text-white ${glow ? 'hover:shadow-[0_0_18px_rgb(var(--rift-glow)/0.4)]' : ''}`,
   };
 
   return (

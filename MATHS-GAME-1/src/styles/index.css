@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @layer base {
   :root, :root[data-theme="red"] {
     --bg-dark: #050000;
@@ -197,19 +193,19 @@
   color: #e2e8f0 !important;
 }
 
-[data-theme="navy"] .bg-[#050000],
-[data-theme="navy"] .bg-[#0d0000],
-[data-theme="navy"] .bg-[#0f0000],
-[data-theme="navy"] .bg-[#080000],
-[data-theme="navy"] .bg-[#120000],
-[data-theme="navy"] .bg-[#180000],
-[data-theme="navy"] .bg-[#100000],
-[data-theme="navy"] .bg-[#150000],
-[data-theme="navy"] .bg-[#0a0000],
-[data-theme="navy"] .bg-[#060000],
-[data-theme="navy"] .bg-[#080000]\/95,
-[data-theme="navy"] .bg-[#0f0000]\/90,
-[data-theme="navy"] .bg-[#0f0000]\/95 {
+[data-theme="navy"] .bg-\[\#050000\],
+[data-theme="navy"] .bg-\[\#0d0000\],
+[data-theme="navy"] .bg-\[\#0f0000\],
+[data-theme="navy"] .bg-\[\#080000\],
+[data-theme="navy"] .bg-\[\#120000\],
+[data-theme="navy"] .bg-\[\#180000\],
+[data-theme="navy"] .bg-\[\#100000\],
+[data-theme="navy"] .bg-\[\#150000\],
+[data-theme="navy"] .bg-\[\#0a0000\],
+[data-theme="navy"] .bg-\[\#060000\],
+[data-theme="navy"] .bg-\[\#080000\]\/95,
+[data-theme="navy"] .bg-\[\#0f0000\]\/90,
+[data-theme="navy"] .bg-\[\#0f0000\]\/95 {
   background-color: #081230 !important;
 }
 
@@ -290,4 +286,60 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Shared, reactive theme tokens for the mission lobby and its transition UI. */
+:root {
+  --rift-50: 254 242 242;
+  --rift-100: 254 226 226;
+  --rift-200: 254 202 202;
+  --rift-300: 252 165 165;
+  --rift-400: 248 113 113;
+  --rift-500: 239 68 68;
+  --rift-600: 220 38 38;
+  --rift-700: 185 28 28;
+  --rift-800: 153 27 27;
+  --rift-900: 127 29 29;
+  --rift-950: 69 10 10;
+  --rift-background: 5 0 0;
+  --rift-panel: 15 0 0;
+  --rift-raised: 24 0 0;
+  --rift-active: 37 0 0;
+  --rift-glow: 255 26 26;
+  --rift-beam-start: #ff1a1a;
+  --rift-beam-end: #8b0000;
+  --rift-beam-active-start: #ff3333;
+  --rift-beam-active-end: #c00000;
+  --rift-preview-filter: none;
+}
+:root[data-theme="navy"] {
+  --rift-50: 236 254 255;
+  --rift-100: 207 250 254;
+  --rift-200: 165 243 252;
+  --rift-300: 103 232 249;
+  --rift-400: 34 211 238;
+  --rift-500: 6 182 212;
+  --rift-600: 37 99 235;
+  --rift-700: 29 78 216;
+  --rift-800: 30 64 175;
+  --rift-900: 30 58 138;
+  --rift-950: 8 23 52;
+  --rift-background: 3 6 23;
+  --rift-panel: 8 18 48;
+  --rift-raised: 10 28 57;
+  --rift-active: 13 41 75;
+  --rift-glow: 0 229 255;
+  --rift-beam-start: #00e5ff;
+  --rift-beam-end: #1d4ed8;
+  --rift-beam-active-start: #67e8f9;
+  --rift-beam-active-end: #3b82f6;
+  --rift-preview-filter: hue-rotate(180deg) saturate(1.15);
+}
+/* Only decorative mission-card previews are tinted, not story/combat videos. */
+.mission-card-preview {
+  filter: var(--rift-preview-filter);
+  transition: filter 250ms ease;
+}
+[data-theme="navy"] .scanlines::before {
+  background-image: linear-gradient(rgba(3, 6, 23, 0.5) 50%, rgba(0, 0, 0, 0.35) 50%);
 }

@@ -26,7 +26,7 @@ export const CHARACTER_OPTIONS: CharacterOption[] = [
     specialty: 'Combat Strategy & Escape Guidance',
     imageSrc: '/characters/steve.jpg',
     quote: '"Always keep your head up and calculate the odds."',
-    badgeColor: 'border-red-500 text-red-300 bg-red-950/60',
+    badgeColor: 'border-rift-500 text-rift-300 bg-rift-950/60',
   },
   {
     id: 'char-max',
@@ -35,7 +35,7 @@ export const CHARACTER_OPTIONS: CharacterOption[] = [
     specialty: 'Agility & Linear Algebra Speed Solving',
     imageSrc: '/characters/max.jpg',
     quote: '"Never back down from an impossible escape code."',
-    badgeColor: 'border-rose-500 text-rose-300 bg-red-950/60',
+    badgeColor: 'border-rift-500 text-rift-300 bg-rift-950/60',
   },
   {
     id: 'char-mike',
@@ -53,7 +53,7 @@ export const CHARACTER_OPTIONS: CharacterOption[] = [
     specialty: 'Neural Inference & Vault Overdrive',
     imageSrc: '/characters/eleven.jpg',
     quote: '"I can breach any lock. Friends don’t lie."',
-    badgeColor: 'border-red-600 text-red-200 bg-red-950/80',
+    badgeColor: 'border-rift-600 text-rift-200 bg-rift-950/80',
   },
 ];
 
@@ -89,38 +89,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_0.2s_ease-out] select-none">
-      <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0b0000] border-2 border-red-600/60 p-6 md:p-8 shadow-[0_0_60px_rgba(255,26,26,0.5)] overflow-hidden">
+      <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-rift-panel border-2 border-rift-600/60 p-6 md:p-8 shadow-[0_0_60px_rgb(var(--rift-glow)/0.5)] overflow-hidden">
         {/* Top Scanner Beam Line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-rose-400 to-red-600 animate-pulse" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rift-600 via-rift-400 to-rift-600 animate-pulse" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-red-600/30">
+        <div className="flex items-center justify-between pb-4 border-b border-rift-600/30">
           <div className="flex items-center gap-2.5">
-            <Sliders className="w-5 h-5 text-red-400 animate-pulse" />
+            <Sliders className="w-5 h-5 text-rift-400 animate-pulse" />
             <div>
               <h2 className="font-tech text-xl sm:text-2xl font-black text-slate-100 uppercase tracking-wider">
                 SETTINGS & OPERATOR CONTROL
               </h2>
-              <p className="font-mono text-[11px] text-red-300/80 uppercase">
+              <p className="font-mono text-[11px] text-rift-300/80 uppercase">
                 CHOOSE YOUR CHARACTER & SOUND CONFIGURATION
               </p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="p-1.5 rounded-lg border border-red-900/60 text-slate-400 hover:text-white hover:border-red-500 hover:bg-red-600/20 transition-all cursor-pointer"
+            className="p-1.5 rounded-lg border border-rift-900/60 text-slate-400 hover:text-white hover:border-rift-500 hover:bg-rift-600/20 transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Scrollable Settings Body */}
-        <div className="my-5 overflow-y-auto pr-1 space-y-6 flex-1 scrollbar-thin scrollbar-thumb-red-600">
+        <div className="my-5 overflow-y-auto pr-1 space-y-6 flex-1 scrollbar-thin scrollbar-thumb-rift-600">
           {/* SECTION 1: CHOOSE YOUR CHARACTER */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-tech text-xs font-bold tracking-widest text-red-400 uppercase flex items-center gap-1.5">
-                <User className="w-4 h-4 text-red-500" />
+              <span className="font-tech text-xs font-bold tracking-widest text-rift-400 uppercase flex items-center gap-1.5">
+                <User className="w-4 h-4 text-rift-500" />
                 CHOOSE YOUR CHARACTER
               </span>
               <span className="font-mono text-[10px] text-slate-400 uppercase">
@@ -139,8 +139,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                       relative p-3 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2
                       ${
                         isSelected
-                          ? 'bg-red-950/90 border-red-500 shadow-[0_0_25px_rgba(255,26,26,0.5)] scale-[1.02]'
-                          : 'bg-[#140000]/70 border-red-900/40 hover:border-red-500/60 hover:bg-[#1a0000]'
+                          ? 'bg-rift-950/90 border-rift-500 shadow-[0_0_25px_rgb(var(--rift-glow)/0.5)] scale-[1.02]'
+                          : 'bg-rift-raised/70 border-rift-900/40 hover:border-rift-500/60 hover:bg-[#1a0000]'
                       }
                     `}
                   >
@@ -149,7 +149,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                         <img
                           src={char.imageSrc}
                           alt={char.name}
-                          className="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-red-500/80 shadow-[0_0_20px_rgba(255,26,26,0.5)] transition-transform duration-300 group-hover:scale-105"
+                          className="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-rift-500/80 shadow-[0_0_20px_rgb(var(--rift-glow)/0.5)] transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
                       </div>
@@ -160,7 +160,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                             {char.name}
                           </h4>
                           {isSelected && (
-                            <CheckCircle2 className="w-5.5 h-5.5 text-rose-400 shrink-0 shadow-[0_0_12px_rgba(255,26,26,0.8)] animate-pulse" />
+                            <CheckCircle2 className="w-5.5 h-5.5 text-rift-400 shrink-0 shadow-[0_0_12px_rgb(var(--rift-glow)/0.8)] animate-pulse" />
                           )}
                         </div>
 
@@ -172,7 +172,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                           {char.quote}
                         </p>
 
-                        <div className="font-mono text-[10px] text-red-300/90 pt-1 flex items-center gap-1">
+                        <div className="font-mono text-[10px] text-rift-300/90 pt-1 flex items-center gap-1">
                           <span className="text-slate-400">SPECIALTY:</span>
                           <span className="font-bold text-white truncate">{char.specialty}</span>
                         </div>
@@ -185,15 +185,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </div>
 
           {/* SECTION 2: SOUND & AUDIO SETTINGS */}
-          <div className="space-y-3 pt-4 border-t border-red-600/30">
-            <span className="font-tech text-xs font-bold tracking-widest text-red-400 uppercase flex items-center gap-1.5">
-              <Volume2 className="w-4 h-4 text-red-500" />
+          <div className="space-y-3 pt-4 border-t border-rift-600/30">
+            <span className="font-tech text-xs font-bold tracking-widest text-rift-400 uppercase flex items-center gap-1.5">
+              <Volume2 className="w-4 h-4 text-rift-500" />
               SOUND & AUDIO CONTROL
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
               {/* Audio Mute Toggle */}
-              <div className="p-3.5 rounded-xl bg-[#140000]/70 border border-red-900/40 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-rift-raised/70 border border-rift-900/40 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-slate-200 block">AUDIO SOUND FX</span>
                   <span className="text-[10px] text-slate-400 block">
@@ -207,8 +207,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     px-4 py-2 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-2 border
                     ${
                       state.player.soundMuted
-                        ? 'bg-red-950/80 border-red-600/60 text-red-400 shadow-[0_0_15px_rgba(255,26,26,0.3)]'
-                        : 'bg-red-600 border-red-400 text-white shadow-[0_0_20px_rgba(255,26,26,0.6)]'
+                        ? 'bg-rift-950/80 border-rift-600/60 text-rift-400 shadow-[0_0_15px_rgb(var(--rift-glow)/0.3)]'
+                        : 'bg-rift-600 border-rift-400 text-white shadow-[0_0_20px_rgb(var(--rift-glow)/0.6)]'
                     }
                   `}
                 >
@@ -218,7 +218,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               </div>
 
               {/* Particle Quality Density */}
-              <div className="p-3.5 rounded-xl bg-[#140000]/70 border border-red-900/40 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-rift-raised/70 border border-rift-900/40 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-slate-200 block">PARTICLE DENSITY</span>
                   <span className="text-[10px] text-slate-400 block">
@@ -238,8 +238,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                         px-2.5 py-1 rounded text-[10px] font-bold uppercase transition-all cursor-pointer border
                         ${
                           state.particleDensity === d
-                            ? 'bg-red-600 border-red-400 text-white shadow-[0_0_10px_rgba(255,26,26,0.5)]'
-                            : 'bg-black/60 border-red-900/40 text-slate-400 hover:text-white'
+                            ? 'bg-rift-600 border-rift-400 text-white shadow-[0_0_10px_rgb(var(--rift-glow)/0.5)]'
+                            : 'bg-black/60 border-rift-900/40 text-slate-400 hover:text-white'
                         }
                       `}
                     >
@@ -252,9 +252,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </div>
 
           {/* SECTION 3: VISUAL THEME SELECTION */}
-          <div className="space-y-3 pt-4 border-t border-red-600/30">
-            <span className="font-tech text-xs font-bold tracking-widest text-red-400 uppercase flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-red-500" />
+          <div className="space-y-3 pt-4 border-t border-rift-600/30">
+            <span className="font-tech text-xs font-bold tracking-widest text-rift-400 uppercase flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-rift-500" />
               FACILITY VISUAL THEME
             </span>
 
@@ -268,12 +268,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   p-3 rounded-xl border font-bold flex items-center justify-center gap-2 transition-all cursor-pointer
                   ${
                     state.theme === 'red'
-                      ? 'bg-red-950/90 border-red-500 text-red-300 shadow-[0_0_20px_rgba(255,26,26,0.5)]'
-                      : 'bg-[#140000]/60 border-red-900/40 text-slate-400 hover:text-white'
+                      ? 'bg-rift-950/90 border-rift-500 text-rift-300 shadow-[0_0_20px_rgb(var(--rift-glow)/0.5)]'
+                      : 'bg-rift-raised/60 border-rift-900/40 text-slate-400 hover:text-white'
                   }
                 `}
               >
-                <span className="w-3 h-3 rounded-full bg-red-500" />
+                <span className="w-3 h-3 rounded-full bg-[#ef4444]" />
                 <span>ST RED THEME</span>
               </button>
 
@@ -299,10 +299,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         </div>
 
         {/* Modal Action Footer */}
-        <div className="pt-4 border-t border-red-600/30 flex items-center justify-end">
+        <div className="pt-4 border-t border-rift-600/30 flex items-center justify-end">
           <button
             onClick={handleClose}
-            className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-tech font-bold text-xs uppercase tracking-widest shadow-[0_0_25px_rgba(255,26,26,0.6)] border border-red-400 transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-rift-600 hover:bg-rift-500 text-white font-tech font-bold text-xs uppercase tracking-widest shadow-[0_0_25px_rgb(var(--rift-glow)/0.6)] border border-rift-400 transition-all cursor-pointer"
           >
             CONFIRM & CLOSE SETTINGS
           </button>

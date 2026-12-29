@@ -249,7 +249,7 @@ export const GameBackground: React.FC<GameBackgroundProps> = ({
       window.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [particleDensity, showMathSymbols]);
+  }, [particleDensity, showMathSymbols, isNavy]);
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">

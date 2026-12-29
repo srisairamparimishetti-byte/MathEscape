@@ -19,7 +19,7 @@ const GameContent: React.FC = () => {
   const { state } = useGame();
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden bg-[#050000]">
+    <div className="min-h-screen relative overflow-x-hidden bg-rift-background">
       {/* 60FPS Sci-Fi Canvas Background (Unmounted during full-screen video playback for 100% video performance) */}
       {state.phase !== 'INTRO_VIDEO' && (
         <GameBackground particleDensity={state.particleDensity} showMathSymbols={true} />
