@@ -4,6 +4,7 @@ import { ShieldAlert, CheckCircle2, XCircle, Key, Terminal, Activity } from 'luc
 import { FuturisticButton } from './FuturisticButton';
 import { useGame } from '../../context/GameContext';
 import { DifficultyTier } from '../../types/game';
+import { OFFICIAL_LEVEL_TOPICS } from '../../data/levelConfig';
 
 interface FacilityProtocolModalProps {
   facilityType: DifficultyTier;
@@ -27,13 +28,9 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     badge: 'ROOKIE PROTOCOL // SECTOR ALPHA',
     role: 'CADET ANALYST',
     security: 'SECURITY: LOW',
-    focus: 'Vectors, Matrices, Eigenvalues & SVD',
+    focus: 'Vectors, Matrices, Eigenvalues & Roots',
     description: 'Welcome Cadet. Master fundamental linear algebra concepts and execute your first facility escape.',
-    topics: [
-      'Compute Arithmetic & Weighted Mean',
-      'Identify Median & Interquartile Range (IQR)',
-      'Determine Mode & Empirical Probabilities'
-    ]
+    topics: Object.values(OFFICIAL_LEVEL_TOPICS).map(topic => topic.titleCase)
   },
   INTERMEDIATE: {
     title: 'MATHRIFT OPERATIONS FACILITY',
@@ -42,11 +39,7 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     security: 'SECURITY: MODERATE',
     focus: 'Industrial Operations & Matrix Analysis',
     description: 'Welcome Analyst II. Analyze deeper matrix systems and determinant metrics.',
-    topics: [
-      'Compute Sample & Population Variance (s² & σ²)',
-      'Calculate Standard Deviation & Z-Score Transformations',
-      'Execute Combinatorics & Permutation Ciphers'
-    ]
+    topics: Object.values(OFFICIAL_LEVEL_TOPICS).map(topic => topic.titleCase)
   },
   ADVANCED: {
     title: 'MATHRIFT INTELLIGENCE DIVISION',
@@ -55,24 +48,16 @@ const FACILITY_DATA: Record<DifficultyTier, FacilityConfigData> = {
     security: 'SECURITY: HIGH',
     focus: 'Linear Algebra Intelligence & Spectral Core',
     description: 'Welcome Senior Analyst. Execute advanced eigenvalue reasoning and matrix diagonalization.',
-    topics: [
-      'Analyze Probability Matrices & Bayes Theorem',
-      'Execute Parameter Estimation & Inference Core',
-      'Evaluate Hypothesis Decision Criteria & p-values'
-    ]
+    topics: Object.values(OFFICIAL_LEVEL_TOPICS).map(topic => topic.titleCase)
   },
   EXPERT: {
     title: 'MATHRIFT OMEGA FACILITY',
     badge: 'EXPERT PROTOCOL // OMEGA RESTRICTED',
     role: 'MASTER ANALYST',
     security: 'SECURITY: OMEGA RESTRICTED',
-    focus: 'Omega Linear Algebra & SVD Overrides',
+    focus: 'Omega Linear Algebra & Equation Roots',
     description: 'Welcome Master Analyst. This is the ultimate containment facility. Every code matters.',
-    topics: [
-      'Solve Omega Descriptive & Regression Equations',
-      'Decrypt Binomial & Normal Singularity Distributions',
-      'Override Final Omega Hypothesis Exit Locks'
-    ]
+    topics: Object.values(OFFICIAL_LEVEL_TOPICS).map(topic => topic.titleCase)
   }
 };
 

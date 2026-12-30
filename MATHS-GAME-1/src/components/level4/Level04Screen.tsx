@@ -238,7 +238,7 @@ export const Level04Screen: React.FC = () => {
           <SecurityDoor
             isUnlocked={doorUnlocked}
             isUnlocking={!doorUnlocked}
-            title="FINAL ESCAPE VAULT — SINGULAR VALUE DECOMPOSITION"
+            title="FINAL ESCAPE VAULT — ROOTS OF EQUATIONS"
             securityLabel="SECURITY LEVEL: FINAL BOSS CLEARED"
           />
           <p className="font-tech text-xs tracking-widest uppercase text-red-400 animate-pulse">
@@ -554,7 +554,7 @@ export const Level04Screen: React.FC = () => {
       </main>
 
       <footer className="w-full flex items-center justify-between font-mono text-[11px] text-slate-400 border-t border-red-500/10 pt-3">
-        <div>ZONE 04 // SINGULAR VALUE DECOMPOSITION</div>
+        <div>ZONE 04 // ROOTS OF EQUATIONS</div>
         <div className="text-red-400/80 font-bold uppercase">"THINK. SOLVE. SURVIVE."</div>
         <div>STATUS // FINAL EVALUATION</div>
       </footer>

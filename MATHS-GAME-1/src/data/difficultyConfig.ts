@@ -16,7 +16,7 @@ export const getDifficultyConfigs = (theme: 'red' | 'navy' = 'red'): Record<stri
       id: 'ROOKIE',
       name: 'ROOKIE FACILITY',
       subtitle: 'BEGINNER',
-      tagline: 'Vectors, Matrices, Eigenvalues & SVD',
+      tagline: 'Vectors, Matrices, Eigenvalues & Roots',
       description: 'Learn the fundamentals. Solve your first Linear Algebra MathRift escape.',
       badgeColor: isNavy ? 'border-emerald-400 text-emerald-400 bg-emerald-950/40' : 'border-red-500/60 text-red-400 bg-red-950/50',
       glowColor: isNavy ? '#22C55E' : '#FF3333',

@@ -74,7 +74,7 @@ export const Level04FinalEscapeLock: React.FC<Level04FinalEscapeLockProps> = ({ 
           colors: ['#EF4444', '#F59E0B', '#10B981', '#FFFFFF'],
         });
 
-        addXP(500, 'UNLOCKED FINAL SVD ESCAPE VAULT');
+        addXP(500, 'UNLOCKED FINAL ROOTS ESCAPE VAULT');
         setIsEscaped(true);
       } else {
         playSound('access_denied');
@@ -95,7 +95,7 @@ export const Level04FinalEscapeLock: React.FC<Level04FinalEscapeLockProps> = ({ 
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
           <span className="font-tech font-bold tracking-widest text-slate-100 uppercase">
-            LINEAR ALGEBRA MATHRIFT // LEVEL 04 — SINGULAR VALUE DECOMPOSITION
+            LINEAR ALGEBRA MATHRIFT // LEVEL 04 — ROOTS OF EQUATIONS
           </span>
         </div>
         <div className="text-red-400 font-tech font-bold uppercase">
@@ -147,7 +147,7 @@ export const Level04FinalEscapeLock: React.FC<Level04FinalEscapeLockProps> = ({ 
                 <Lock className="w-3.5 h-3.5" /> FINAL BOSS DEFEATED // CODE REQUIRED
               </div>
               <p className="text-xs text-slate-300">
-                ENTER THE COMBINED SECRET CODE FROM YOUR LEVEL 04 SVD PUZZLES.
+                ENTER THE COMBINED SECRET CODE FROM YOUR LEVEL 04 ROOTS OF EQUATIONS PUZZLES.
               </p>
             </div>
 
